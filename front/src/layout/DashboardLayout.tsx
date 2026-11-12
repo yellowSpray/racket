@@ -50,52 +50,47 @@ export default function DashboardLayout({
             )}
 
             {/*
+              * La colonne de contenu : le titre de page en tete, puis la page.
+              *
               * Le bas laisse passer la barre d'onglets, 56 px plus la zone sure
               * des telephones a barre de geste. Elle est `fixed` : sans ce
               * retrait, elle couvrirait la derniere ligne du contenu.
+              *
+              * Le contenu va d'un bord a l'autre, sans borne. Jusqu'au
+              * 12 novembre une div intermediaire le bornait a 2200 px et le
+              * centrait, soit quatre tableaux de box de 532 et leurs
+              * gouttieres ; sur un grand ecran ca laissait des marges vides de
+              * chaque cote. La borne partie, la div ne faisait plus rien que la
+              * section ne fasse deja, elle a ete retiree. Chaque ecran gere sa
+              * largeur : les tableaux par paliers de colonnes, le dashboard par
+              * son rail de 360.
               */}
-            <section className={`flex min-h-0 min-w-0 flex-1 flex-col pt-6 pb-[calc(3.5rem+env(safe-area-inset-bottom)+1.5rem)] sm:pb-6 ${GOUTTIERE}`}>
+            <section
+                data-contenu
+                className={`flex min-h-0 min-w-0 flex-1 flex-col pt-6 pb-[calc(3.5rem+env(safe-area-inset-bottom)+1.5rem)] sm:pb-6 ${GOUTTIERE}`}
+            >
                 {/*
-                  * Le contenu a une largeur, et les marges absorbent le reste.
+                  * `flex-wrap` : les actions de page passent sous le titre
+                  * quand la ligne ne les tient plus. Les trois boutons des
+                  * tableaux font 271 px a eux seuls, soit plus que la
+                  * colonne d'un telephone une fois le titre servi, et la
+                  * page debordait de 56 px a 320.
                   *
-                  * 2200 px, soit quatre tableaux de box de 532 avec leurs trois
-                  * gouttieres de 24. Ce n'est pas un chiffre rond par hasard :
-                  * un tableau de box mesure 519 px au minimum, somme de ses
-                  * planchers de colonnes, et 532 au maximum. Il ne se negocie
-                  * pas, donc c'est lui qui fixe le pas de toute l'application.
+                  * Elles gardent leurs libelles en passant a la ligne : un
+                  * pictogramme seul rendrait « Points » et « Scores »
+                  * indistinguables, et c'est l'etat du bouton qui compte.
                   *
-                  * Au-dela, la colonne cesse de s'etirer et se centre. Un
-                  * tableau de matchs de 2500 px de large n'est pas plus lisible
-                  * qu'un de 2200, il est seulement plus fatigant a parcourir de
-                  * l'oeil.
+                  * `shrink-0` va avec : cette bande est un element d'une
+                  * colonne flex bornee en hauteur, donc sans lui elle reste
+                  * ecrasee a ses 34 px pendant que sa seconde ligne deborde
+                  * sous le contenu.
                   */}
                 <div
-                    data-contenu-borne
-                    className="mx-auto flex min-h-0 w-full max-w-[2200px] flex-1 flex-col"
-                >
-                    {/*
-                      * `flex-wrap` : les actions de page passent sous le titre
-                      * quand la ligne ne les tient plus. Les trois boutons des
-                      * tableaux font 271 px a eux seuls, soit plus que la
-                      * colonne d'un telephone une fois le titre servi, et la
-                      * page debordait de 56 px a 320.
-                      *
-                      * Elles gardent leurs libelles en passant a la ligne : un
-                      * pictogramme seul rendrait « Points » et « Scores »
-                      * indistinguables, et c'est l'etat du bouton qui compte.
-                      *
-                      * `shrink-0` va avec : cette bande est un element d'une
-                      * colonne flex bornee en hauteur, donc sans lui elle reste
-                      * ecrasee a ses 34 px pendant que sa seconde ligne deborde
-                      * sous le contenu.
-                      */}
-                    <div
-                        ref={registerSlot}
-                        data-page-heading
-                        className="flex min-h-[34px] min-w-0 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 empty:hidden [&:not(:empty)]:mb-4"
-                    />
-                    {children}
-                </div>
+                    ref={registerSlot}
+                    data-page-heading
+                    className="flex min-h-[34px] min-w-0 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 empty:hidden [&:not(:empty)]:mb-4"
+                />
+                {children}
             </section>
 
             {onglets}

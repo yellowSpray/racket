@@ -85,20 +85,19 @@ describe('DashboardLayout', () => {
     })
 
     /*
-     * Le contenu a une largeur definie et se centre, les marges absorbent le
-     * reste. 2200 px, soit quatre tableaux de box de 532 avec leurs gouttieres :
-     * un tableau mesure 519 au minimum, somme de ses planchers de colonnes, et
-     * ne se negocie pas. C'est donc lui qui fixe le pas de l'application.
+     * Le contenu va d'un bord a l'autre. La borne de 2200 px a ete retiree le
+     * 12 novembre, et avec elle la div qui la portait : la section est la
+     * colonne de contenu, la page en est un enfant direct.
      */
-    it('borne et centre la colonne de contenu', () => {
+    it('fait de la section la colonne de contenu, sans borne', () => {
         const { container } = render(
-            <DashboardLayout sidebar={<nav>menu</nav>}>contenu</DashboardLayout>,
+            <DashboardLayout sidebar={<nav>menu</nav>}><p data-page>contenu</p></DashboardLayout>,
         )
-        const borne = container.querySelector('[data-contenu-borne]')!
-        expect(borne.className).toContain('max-w-[2200px]')
-        expect(borne.className).toContain('mx-auto')
-        // Le titre de page vit dedans, sinon il ne suivrait pas le centrage.
-        expect(borne.querySelector('[data-page-heading]')).not.toBeNull()
+        const contenu = container.querySelector('[data-contenu]')!
+        expect(contenu.tagName).toBe('SECTION')
+        expect(contenu.className).toContain('flex-1')
+        expect(contenu.className).not.toMatch(/max-w-/)
+        expect(container.querySelector('[data-page]')!.parentElement).toBe(contenu)
     })
 
     /*
@@ -190,11 +189,10 @@ describe('DashboardLayout', () => {
         const { container } = render(
             <DashboardLayout sidebar={<nav>menu</nav>}>contenu</DashboardLayout>,
         )
-        // En tete de la colonne bornee, et non de la `section` : le titre doit
-        // suivre le centrage du contenu, pas rester colle au bord.
-        const borne = container.querySelector('[data-contenu-borne]')
+        // En tete de la colonne de contenu, avant la page.
+        const contenu = container.querySelector('[data-contenu]')
         const titre = container.querySelector('[data-page-heading]')
         expect(titre).not.toBeNull()
-        expect(borne!.firstElementChild).toBe(titre)
+        expect(contenu!.firstElementChild).toBe(titre)
     })
 })
