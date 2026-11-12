@@ -224,22 +224,41 @@ export function AdminDraws () {
                       * en porte.
                       *
                       * Un tableau de box mesure **519 px au minimum**, somme des
-                      * planchers de ses huit colonnes, et 532 au maximum. Treize
-                      * pixels d'elasticite : ce n'est pas un objet fluide. En
+                      * planchers de ses huit colonnes, et ne descend pas plus bas.
+                      * En
                       * fractions, trois colonnes a 1440 donnaient des pistes de
                       * 374 ; `useFitToWidth` reduisait alors le tableau a 72 %
                       * puis s'arretait a son plancher de 0.6, et le reste partait
                       * en barre de defilement. Rapetisse **et** coupe.
                       *
-                      * `auto-fill` compte les pistes lui-meme a partir du
-                      * minimum, au lieu d'un nombre fixe par palier qu'il
-                      * faudrait recalculer a chaque changement de gouttiere. Le
-                      * `min(100%, 519px)` evite le debordement sous 519.
+                      * Le nombre de pistes est fixe par palier, et non plus par
+                      * `auto-fill`. `auto-fill` comptait avec la taille **maximale**
+                      * de la piste, alors 532 : quatre tableaux lui demandaient 2200 px,
+                      * et a 2175 il tombait a trois colonnes alors que quatre
+                      * tenaient a 526. Les paliers comptent avec le **plancher**,
+                      * 519, et 24 de gouttiere :
                       *
-                      * `justify-center` parce que la colonne de contenu est
-                      * centree : voir `DashboardLayout`.
+                      *   colonne      pistes
+                      *   < 1062         1      2 x 519 + 24
+                      *   1062-1604      2      3 x 519 + 48
+                      *   1605-2147      3      4 x 519 + 72
+                      *   >= 2148        4      plafond, decide le 12 novembre
+                      *
+                      * Container query et non `md:` ou `lg:` : la largeur qui
+                      * compte est celle de la colonne, qui depend de la barre
+                      * laterale et de la barre de defilement, pas de l'ecran.
+                      *
+                      * Le plancher est la taille du tableau sur desktop, le reste
+                      * de la largeur l'elargit : pistes en `1fr`, gouttiere fixe a
+                      * 24. Decide le 12 novembre, et ca retourne l'arbitrage du
+                      * 14 septembre qui plafonnait le tableau a 532. Un espace
+                      * vide entre les colonnes se lisait moins bien qu'un tableau
+                      * plus large.
+                      * Le `min(100%, 519px)` de la piste unique evite le
+                      * debordement sous 519.
                       */}
-                    <div ref={tablesRef} className="grid justify-center gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(100%,519px),532px))]">
+                    <div className="@container/tableaux">
+                    <div ref={tablesRef} className="grid gap-6 grid-cols-[minmax(min(100%,519px),1fr)] @min-[1062px]/tableaux:grid-cols-[repeat(2,minmax(519px,1fr))] @min-[1605px]/tableaux:grid-cols-[repeat(3,minmax(519px,1fr))] @min-[2148px]/tableaux:grid-cols-[repeat(4,minmax(519px,1fr))]">
                         {groupesAffiches.map(group => {
                             const groupMatches = matches.filter(m => m.group_id === group.id)
                             const sortedGroup = sortPlayersByEarliestDates(group, groupMatches)
@@ -249,6 +268,7 @@ export function AdminDraws () {
                                 </div>
                             )
                         })}
+                    </div>
                     </div>
                 </ScrollArea>
             )}
