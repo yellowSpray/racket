@@ -2,6 +2,9 @@ import html2canvas from "html2canvas-pro"
 import { jsPDF } from "jspdf"
 import { attendreStyles } from "./attendreStyles"
 
+/** Largeur du tableau capture, en px : un tableau de box a sa taille d'origine. */
+const LARGEUR_CAPTURE = 532
+
 /**
  * Exporte tous les éléments [data-draw-table] du container vers un PDF A4 paysage, un tableau par page.
  */
@@ -31,7 +34,10 @@ export async function exportTablesToPdf(container: HTMLElement, filename: string
         clone.style.position = "absolute"
         clone.style.left = "-9999px"
         clone.style.top = "0"
-        clone.style.width = `${table.scrollWidth}px`
+        // Largeur fixe, celle d'un tableau de box a sa taille d'origine. Depuis
+        // le 12 novembre les tableaux s'elargissent a l'ecran : capturer la
+        // largeur affichee donnait un PDF qui changeait d'un ecran a l'autre.
+        clone.style.width = `${LARGEUR_CAPTURE}px`
         // Hauteur forcée : sans ça, les h-full se résolvent à "auto" hors contexte et les lignes s'expandent
         clone.style.height = `${table.offsetHeight}px`
         clone.style.background = "white"
@@ -64,7 +70,7 @@ export async function exportTablesToPdf(container: HTMLElement, filename: string
             const imgHeight = canvas.height / 4
 
             const ratio = Math.min(contentWidth / imgWidth, contentHeight / imgHeight)
-            const scaleFactor = 0.7
+            const scaleFactor = 0.65
             const scaledWidth = imgWidth * ratio * scaleFactor
             const scaledHeight = imgHeight * ratio * scaleFactor
 
