@@ -7,7 +7,7 @@ const { mockSupabase, mockProfile } = vi.hoisted(() => {
     qb.select = vi.fn(() => qb); qb.insert = vi.fn(() => qb); qb.update = vi.fn(() => qb)
     qb.delete = vi.fn(() => qb); qb.upsert = vi.fn(() => qb); qb.eq = vi.fn(() => qb)
     qb.in = vi.fn(() => qb); qb.order = vi.fn(() => qb); qb.single = vi.fn(() => qb)
-    qb.maybeSingle = vi.fn(() => qb); qb.then = vi.fn()
+    qb.maybeSingle = vi.fn(() => qb); qb.is = vi.fn(() => qb); qb.then = vi.fn()
     qb._resolve = (data: unknown) => { const p = Promise.resolve({ data, error: null }); qb.then = p.then.bind(p) as unknown as ReturnType<typeof vi.fn>; return qb }
     qb._reject = (error: string) => { const p = Promise.resolve({ data: null, error: { message: error } }); qb.then = p.then.bind(p) as unknown as ReturnType<typeof vi.fn>; return qb }
     return {
@@ -309,6 +309,81 @@ describe('useAdminPlayers', () => {
                 p_last_name: 'Doe',
                 p_email: 'john@test.com',
             }))
+        })
+    })
+    describe('updateAbsences', () => {
+        /*
+         * Une absence est une date, pas une date dans une serie. Les absences
+         * saisies depuis la page des joueurs portaient la serie affichee : une
+         * serie terminee les faisait effacer au chargement suivant par
+         * `update_event_statuses`, et la generation de la serie suivante ne
+         * les lisait pas.
+         */
+        const monter = async () => {
+            mockSupabase._builder._resolve([])
+            const rendu = renderHook(() => useAdminPlayers())
+            await waitFor(() => expect(rendu.result.current.loading).toBe(false))
+            vi.clearAllMocks()
+            return rendu
+        }
+
+        it('remplace toutes les absences du joueur, sans filtrer par serie', async () => {
+            const { result } = await monter()
+            mockSupabase._builder._resolve([])
+
+            await act(async () => {
+                await result.current.updateAbsences('p1', ['2026-11-20'])
+            })
+
+            expect(mockSupabase.from).toHaveBeenCalledWith('absences')
+            expect(mockSupabase._builder.delete).toHaveBeenCalled()
+            expect(mockSupabase._builder.eq).toHaveBeenCalledWith('profile_id', 'p1')
+            expect(mockSupabase._builder.eq).not.toHaveBeenCalledWith('round_id', expect.anything())
+            expect(mockSupabase._builder.is).not.toHaveBeenCalledWith('round_id', null)
+        })
+
+        it('enregistre des absences generales, sans doublon', async () => {
+            const { result } = await monter()
+            mockSupabase._builder._resolve([])
+
+            await act(async () => {
+                await result.current.updateAbsences('p1', ['2026-11-27', '2026-11-20', '2026-11-27'])
+            })
+
+            expect(mockSupabase._builder.insert).toHaveBeenCalledWith([
+                { profile_id: 'p1', absent_date: '2026-11-20', round_id: null },
+                { profile_id: 'p1', absent_date: '2026-11-27', round_id: null },
+            ])
+        })
+
+        it("n'insere rien quand la liste est vide", async () => {
+            const { result } = await monter()
+            mockSupabase._builder._resolve([])
+
+            await act(async () => {
+                await result.current.updateAbsences('p1', [])
+            })
+
+            expect(mockSupabase._builder.delete).toHaveBeenCalled()
+            expect(mockSupabase._builder.insert).not.toHaveBeenCalled()
+        })
+
+        it("rejette en cas d'erreur, pour que la fenetre ne se ferme pas en silence", async () => {
+            const { result } = await monter()
+            mockSupabase._builder._reject('refus RLS')
+
+            let erreur: unknown
+            await act(async () => {
+                try {
+                    await result.current.updateAbsences('p1', ['2026-11-20'])
+                } catch (e) {
+                    erreur = e
+                }
+            })
+
+            expect(erreur).toBeInstanceOf(Error)
+            expect((erreur as Error).message).toBe('refus RLS')
+            expect(result.current.error).toBe('refus RLS')
         })
     })
 })

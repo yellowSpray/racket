@@ -5,7 +5,7 @@ import type {
     SupabasePlayer, SupabasePlayerStatus, SupabaseAbsence
 } from "@/types/player"
 import { useAuth } from "@/contexts/AuthContext"
-import { handleHookError, withTimeout } from "@/lib/handleHookError"
+import { extractErrorMessage, handleHookError, withTimeout } from "@/lib/handleHookError"
 import { logger } from "@/lib/logger"
 
 export function useAdminPlayers() {
@@ -412,43 +412,44 @@ export function useAdminPlayers() {
     }
 
     /**
-     * Remplace les absences d'un joueur pour un round par un nouveau jeu de dates.
-     * Si roundId est null, gère les absences globales (sans round).
+     * Remplace toutes les absences d'un joueur par un nouveau jeu de dates.
+     *
+     * Une absence est une date, jamais une date dans une serie : elle est
+     * enregistree sans `round_id`. Rattachee a la serie affichee, elle etait
+     * effacee par `update_event_statuses` des que cette serie etait finie, et
+     * la generation de la serie suivante ne la lisait pas. Le nettoyage de la
+     * migration 41 garde une absence generale tant qu'une serie en cours
+     * couvre sa date.
+     *
+     * Rejette en cas d'erreur : la fenetre d'edition reste alors ouverte et
+     * affiche le message, au lieu de se fermer comme si tout allait bien.
      */
-    const updateAbsences = async (playerId: string, dates: string[], roundId: string | null) => {
+    const updateAbsences = async (playerId: string, dates: string[]) => {
         setError(null)
 
-        // Supprimer les absences existantes pour ce joueur dans ce round
-        let deleteQuery = supabase
+        const { error: deleteError } = await supabase
             .from("absences")
             .delete()
             .eq("profile_id", playerId)
 
-        deleteQuery = roundId
-            ? deleteQuery.eq("round_id", roundId)
-            : deleteQuery.is("round_id", null)
-
-        const { error: deleteError } = await deleteQuery
-
         if (deleteError) {
             handleHookError(deleteError, setError, "useAdminPlayers.updateAbsences")
-            return
+            throw new Error(extractErrorMessage(deleteError))
         }
 
-        if (dates.length > 0) {
-            const rows = dates.map(date => ({
-                profile_id: playerId,
-                absent_date: date,
-                round_id: roundId ?? null,
-            }))
-
+        const uniques = [...new Set(dates)].sort()
+        if (uniques.length > 0) {
             const { error: insertError } = await supabase
                 .from("absences")
-                .insert(rows)
+                .insert(uniques.map(date => ({
+                    profile_id: playerId,
+                    absent_date: date,
+                    round_id: null,
+                })))
 
             if (insertError) {
                 handleHookError(insertError, setError, "useAdminPlayers.updateAbsences")
-                return
+                throw new Error(extractErrorMessage(insertError))
             }
         }
 

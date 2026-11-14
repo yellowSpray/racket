@@ -74,7 +74,7 @@ export interface PlayersContextType {
     deletePlayer: (id: string) => Promise<void>;
     removePlayerFromEvent: (id: string) => Promise<void>;
     updatePaymentStatus: (playerId: string, roundId: string, newStatus: PaymentStatus) => Promise<void>;
-    updateAbsences: (playerId: string, dates: string[], roundId: string | null) => Promise<void>;
+    updateAbsences: (playerId: string, dates: string[]) => Promise<void>;
     fetchPlayer: () => Promise<void>;
     fetchPlayersByEvent: (eventId: string, roundId: string | null) => Promise<void>;
 }

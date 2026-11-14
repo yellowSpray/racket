@@ -3,7 +3,6 @@ import { EditPlayers } from "@/components/admin/players/EditPlayers";
 import { columns as playerColumns } from "@/components/admin/players/PlayerColumns";
 import { DataTable } from "@/components/admin/players/PlayerTable";
 import { usePlayers } from "@/contexts/PlayersContext";
-import { useEvent } from "@/contexts/EventContext";
 import { useHeaderSlot } from "@/contexts/HeaderSlotContext";
 import type { PlayerType } from "@/types/player";
 import { FiltresJoueurs } from "@/components/admin/players/FiltresJoueurs";
@@ -29,7 +28,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 export function AdminPlayers() {
 
     const { players, addPlayer, updatePlayer, deletePlayer, updatePaymentStatus, updateAbsences, loading, fetchPlayer } = usePlayers();
-    const { currentRound } = useEvent();
     const recherche = useRechercheDeLaPage();
     const [statusFilter, setStatusFilter] = useState<Filtre>("all")
     const [selectedIds, setSelectedIds] = useState<string[]>([])
@@ -160,7 +158,7 @@ export function AdminPlayers() {
                     playerData={editPlayer}
                     onSave={(data) => updatePlayer(editPlayer.id, data)}
                     onPaymentChange={updatePaymentStatus}
-                    onAbsencesChange={(playerId, dates) => updateAbsences(playerId, dates, currentRound?.id ?? null)}
+                    onAbsencesChange={updateAbsences}
                     open={true}
                     onOpenChange={(open) => { if (!open) setEditPlayer(null) }}
                 />
