@@ -139,7 +139,7 @@ export function useMatches() {
             if (playerIds.size > 0) {
                 const ids = Array.from(playerIds)
 
-                const [scheduleEventRes, scheduleGeneralRes, absencesEventRes, absencesGeneralRes] = await Promise.all([
+                const [scheduleEventRes, scheduleGeneralRes, absencesRes] = await Promise.all([
                     // Schedules liés à cet événement
                     supabase
                         .from("schedule")
@@ -152,17 +152,13 @@ export function useMatches() {
                         .select("profile_id, arrival, departure")
                         .is("event_id", null)
                         .in("profile_id", ids),
-                    // Absences liées à ce round
+                    // Absences des joueurs, quelle que soit leur serie : une
+                    // absence compte pour sa date. Celles saisies avant le
+                    // 14 novembre 2026 depuis la page des joueurs portent la
+                    // serie alors affichee, souvent la precedente.
                     supabase
                         .from("absences")
                         .select("profile_id, absent_date")
-                        .eq("round_id", round.id)
-                        .in("profile_id", ids),
-                    // Absences générales (sans round_id) — fallback
-                    supabase
-                        .from("absences")
-                        .select("profile_id, absent_date")
-                        .is("round_id", null)
                         .in("profile_id", ids),
                 ])
 
@@ -197,19 +193,8 @@ export function useMatches() {
                     }
                 }
 
-                // Absences générales (fallback)
-                if (absencesGeneralRes.data) {
-                    for (const a of absencesGeneralRes.data) {
-                        const c = constraints.get(a.profile_id)
-                        if (c && !c.unavailable.includes(a.absent_date)) {
-                            c.unavailable.push(a.absent_date)
-                        }
-                    }
-                }
-
-                // Absences spécifiques à l'événement (prioritaires, ajoutées en plus)
-                if (absencesEventRes.data) {
-                    for (const a of absencesEventRes.data) {
+                if (absencesRes.data) {
+                    for (const a of absencesRes.data) {
                         const c = constraints.get(a.profile_id)
                         if (c && !c.unavailable.includes(a.absent_date)) {
                             c.unavailable.push(a.absent_date)

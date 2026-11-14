@@ -35,7 +35,10 @@ vi.mock('@/lib/matchScheduler', () => ({
     mapRoundsToDates: vi.fn(),
     assignTimeSlotsForDates: vi.fn().mockReturnValue({ assignments: [], unplaced: [] }),
     calculateTimeSlots: vi.fn(),
-    calculateDates: vi.fn(),
+    calculateDates: vi.fn(() => ['2026-11-20', '2026-11-27']),
+    mapRoundsToDatesByTemplate: vi.fn(() => []),
+    optimizePlayerOrderForAbsences: vi.fn((players: unknown[]) => players),
+    SCHEDULE_TEMPLATES: {},
 }))
 
 vi.mock('@/lib/utils', () => ({
@@ -333,6 +336,41 @@ describe('useMatches', () => {
 
             expect(returnVal?.success).toBe(false)
             expect(result.current.error).toBe('Status update failed')
+        })
+    })
+    describe('generateMatches, absences', () => {
+        /*
+         * Une absence compte pour sa date, quelle que soit la serie a laquelle
+         * elle a ete rattachee a la saisie. La page des joueurs rattachait la
+         * serie affichee, souvent la precedente : la generation, qui ne lisait
+         * que la serie generee et les absences generales, ne la voyait pas.
+         */
+        const round = {
+            id: 'r5', start_date: '2026-11-20', end_date: '2026-11-27',
+            playing_dates: ['2026-11-20', '2026-11-27'], number_of_courts: 2,
+            start_time: '19:00', end_time: '23:00', estimated_match_duration: '00:30:00',
+        }
+        const event = { id: 'e1' }
+        const groups = [{ id: 'g1', group_name: 'Box 1', players: [{ id: 'p1' }, { id: 'p2' }] }]
+
+        it('lit les absences des joueurs sans filtrer par serie', async () => {
+            // Un test plus haut remplace l'implementation de `from`, et
+            // `clearAllMocks` ne la retire pas.
+            mockSupabase.from.mockImplementation(() => mockSupabase._builder)
+            mockSupabase._builder._resolve([
+                { profile_id: 'p1', absent_date: '2026-11-20', round_id: 'r4' },
+            ])
+
+            const { result } = renderHook(() => useMatches())
+
+            await act(async () => {
+                await result.current.generateMatches(round as never, event as never, groups as never)
+            })
+
+            expect(mockSupabase.from).toHaveBeenCalledWith('absences')
+            expect(mockSupabase._builder.eq).not.toHaveBeenCalledWith('round_id', 'r5')
+            expect(mockSupabase._builder.is).not.toHaveBeenCalledWith('round_id', null)
+            expect(result.current.playerConstraints.get('p1')?.unavailable).toEqual(['2026-11-20'])
         })
     })
 })
