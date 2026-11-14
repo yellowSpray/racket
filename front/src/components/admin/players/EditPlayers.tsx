@@ -214,8 +214,9 @@ export function EditPlayers ({ mode = "edit", playerData, onSave, onPaymentChang
             }
 
             setOpen(false)
-        } catch {
-            // erreur gérée par le parent
+        } catch (err) {
+            // La fenetre reste ouverte : la saisie n'est pas perdue.
+            handleError(err)
         } finally {
             setIsSubmitting(false)
         }
