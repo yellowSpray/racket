@@ -214,4 +214,30 @@ describe("WizardStepRegistrations", () => {
             }
         })
     })
+
+    /*
+     * Cote a cote, les deux listes recevaient 150 px chacune sur un telephone :
+     * « Nicolas Debuss… ». Sous 34rem d'etape elles s'empilent, Disponibles au
+     * dessus, et le bouton de transfert pointe vers le bas ou vers le haut.
+     */
+    describe("a toutes les largeurs", () => {
+        it("fait de l etape un conteneur nomme et empile les listes sous le seuil", async () => {
+            const { container } = renderStep()
+            await waitFor(() => screen.getByText("Alice Martin"))
+            expect(container.firstElementChild).toHaveClass("@container/inscriptions")
+            expect(screen.getByTestId("registration-columns")).toHaveClass(
+                "grid-cols-1", "grid-rows-2",
+                "@min-[34rem]/inscriptions:grid-cols-2", "@min-[34rem]/inscriptions:grid-rows-1",
+            )
+        })
+
+        // Le bouton n'avait aucun nom : un lecteur d'ecran annoncait « bouton ».
+        it("nomme le bouton de transfert d apres ce qu il fera", async () => {
+            renderStep()
+            await waitFor(() => screen.getByText("Alice Martin"))
+            expect(screen.getByRole("button", { name: "Inscrire la sélection" })).toBeInTheDocument()
+            fireEvent.click(screen.getByText("Alice Martin"))
+            expect(screen.getByRole("button", { name: "Désinscrire la sélection" })).toBeInTheDocument()
+        })
+    })
 })

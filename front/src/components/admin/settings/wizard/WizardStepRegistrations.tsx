@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Search01Icon, UserGroupIcon, ArrowLeft01Icon, ArrowRight01Icon } from "hugeicons-react"
+import { Search01Icon, UserGroupIcon, ArrowLeft01Icon, ArrowRight01Icon, ArrowUp01Icon, ArrowDown01Icon } from "hugeicons-react"
 
 type RegistrationPlayer = {
     id: string
@@ -125,8 +125,16 @@ export function WizardStepRegistrations({ event, round, onRegistrationsChanged, 
     }, [allPlayers, registeredIds, searchRegistered])
 
     return (
-        <div className="py-4 flex flex-col gap-4 flex-1 min-h-0">
-            <div data-testid="registration-columns" className="relative grid grid-cols-2 gap-4 flex-1 min-h-0">
+        /*
+         * SOUS 34REM D'ETAPE, LES DEUX LISTES S'EMPILENT. Cote a cote elles
+         * recevaient 150 px chacune sur un telephone, « Nicolas Debuss… ».
+         * Conteneur nomme plutot que media query : l'etape vit aussi dans le
+         * dialogue de creation d'evenement, dont la largeur n'est pas l'ecran.
+         * Le bouton de transfert reste au centre, entre les deux, et pointe
+         * vers le bas ou vers le haut au lieu de la droite ou de la gauche.
+         */
+        <div className="@container/inscriptions py-4 flex flex-col gap-4 flex-1 min-h-0">
+            <div data-testid="registration-columns" className="relative grid grid-cols-1 grid-rows-2 gap-4 flex-1 min-h-0 @min-[34rem]/inscriptions:grid-cols-2 @min-[34rem]/inscriptions:grid-rows-1">
 
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
                     <Button
@@ -135,11 +143,20 @@ export function WizardStepRegistrations({ event, round, onRegistrationsChanged, 
                         disabled={selectedIds.size === 0 && selectedRegisteredIds.size === 0}
                         variant={selectedRegisteredIds.size > 0 ? "destructive" : "default"}
                         onClick={selectedIds.size > 0 ? addSelectedPlayers : removeSelectedPlayers}
+                        aria-label={selectedRegisteredIds.size > 0 ? "Désinscrire la sélection" : "Inscrire la sélection"}
+                        title={selectedRegisteredIds.size > 0 ? "Désinscrire la sélection" : "Inscrire la sélection"}
                     >
-                        {selectedRegisteredIds.size > 0
-                            ? <ArrowLeft01Icon className="h-5 w-5" />
-                            : <ArrowRight01Icon className="h-5 w-5" />
-                        }
+                        {selectedRegisteredIds.size > 0 ? (
+                            <>
+                                <ArrowUp01Icon className="h-5 w-5 @min-[34rem]/inscriptions:hidden" />
+                                <ArrowLeft01Icon className="hidden h-5 w-5 @min-[34rem]/inscriptions:block" />
+                            </>
+                        ) : (
+                            <>
+                                <ArrowDown01Icon className="h-5 w-5 @min-[34rem]/inscriptions:hidden" />
+                                <ArrowRight01Icon className="hidden h-5 w-5 @min-[34rem]/inscriptions:block" />
+                            </>
+                        )}
                     </Button>
                 </div>
 
