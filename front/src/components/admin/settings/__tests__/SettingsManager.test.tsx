@@ -92,6 +92,21 @@ describe('SettingsManager', () => {
         expect(screen.getByRole('tab', { name: /club/i })).toHaveAttribute('aria-selected', 'false')
     })
 
+    /*
+     * Le vert de la marque est la couleur des actions, pas celle de l'etat.
+     * La rubrique ouverte se dit comme l'entree courante de la barre laterale,
+     * par un gris plein et un texte plus noir.
+     */
+    it('dit la rubrique ouverte en gris, jamais en vert', () => {
+        render(<SettingsManager />)
+
+        fireEvent.click(screen.getByRole('tab', { name: /terrains/i }))
+
+        const ouverte = screen.getByRole('tab', { name: /terrains/i })
+        expect(ouverte).toHaveClass('bg-muted', 'font-semibold', 'text-foreground')
+        expect(ouverte.className).not.toMatch(/(^|\s)(bg|text)-primary/)
+    })
+
     it('dit que les regles sont un modele pour les prochains evenements', () => {
         // C'est l'ambiguite qui faisait croire que ces reglages agissaient sur
         // l'evenement en cours : la rubrique doit l'ecarter d'elle-meme.
