@@ -37,7 +37,15 @@ describe('EventCreateWizardDialog', () => {
     it('ne garde sous 640 px que le titre de l etape en cours', () => {
         setup()
         for (const titre of ['Nom', 'Calendrier', 'Promotion', 'Barème']) {
-            expect(screen.getByText(titre)).toHaveClass('max-sm:hidden', 'max-sm:data-[state=active]:block')
+            expect(screen.getByText(titre)).toHaveClass('max-sm:hidden', 'max-sm:[[aria-selected=true]~&]:block')
         }
+    })
+
+    // En modification toutes les etapes sont terminees : le titre affiche est
+    // celui que suit le declencheur selectionne.
+    it('pose chaque titre juste apres le declencheur de son etape', () => {
+        render(<EventCreateWizardDialog open onOpenChange={vi.fn()} event={{ id: 'e1', club_id: 'c1', event_name: 'Interclub' }} onSuccess={vi.fn()} />)
+        const titre = screen.getByText('Nom')
+        expect(titre.previousElementSibling).toHaveAttribute('aria-selected', 'true')
     })
 })

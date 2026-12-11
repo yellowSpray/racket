@@ -38,7 +38,7 @@ describe('RoundWizardStepper', () => {
     it('ne garde sous 640 px que le titre de l etape en cours', () => {
         setup()
         for (const titre of ['Configuration', 'Calendrier', 'Inscriptions', 'Tableaux', 'Matchs']) {
-            expect(screen.getByText(titre)).toHaveClass('max-sm:hidden', 'max-sm:data-[state=active]:block')
+            expect(screen.getByText(titre)).toHaveClass('max-sm:hidden', 'max-sm:[[aria-selected=true]~&]:block')
         }
         expect(screen.getByText('Configuration')).toHaveAttribute('data-state', 'active')
     })

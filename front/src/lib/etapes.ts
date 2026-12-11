@@ -6,6 +6,9 @@
  * qu'un telephone, et le fil emportait le bouton Suivant hors du cadre. On sait
  * ou l'on est sans lire cinq mots qui ne tiennent pas.
  *
- * `StepperTitle` porte `data-state` : active, completed ou inactive.
+ * L'etape en cours se lit sur le declencheur qui precede le titre,
+ * `aria-selected`, et non sur `data-state` : le stepper marque « completed »
+ * une etape terminee meme quand on y revient. En modification, ou toutes les
+ * etapes sont terminees, aucun titre ne s'affichait.
  */
-export const TITRE_ETAPE = "max-sm:hidden max-sm:data-[state=active]:block"
+export const TITRE_ETAPE = "max-sm:hidden max-sm:[[aria-selected=true]~&]:block"
