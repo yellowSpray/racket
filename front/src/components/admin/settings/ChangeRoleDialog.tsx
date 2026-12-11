@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import { DIALOGUE } from "@/lib/dialogue"
 
 interface ChangeRoleDialogProps {
     open: boolean
@@ -41,7 +42,7 @@ export function ChangeRoleDialog({ open, onOpenChange, member, onConfirm, loadin
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="bg-white">
+            <DialogContent className={`bg-white ${DIALOGUE}`}>
                 <DialogHeader>
                     <DialogTitle>Modifier le rôle</DialogTitle>
                     <DialogDescription>

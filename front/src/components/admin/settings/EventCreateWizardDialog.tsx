@@ -30,6 +30,7 @@ import { WizardEventStepInfo } from "./wizard/event/WizardEventStepInfo"
 import { WizardEventStepCalendarType } from "./wizard/event/WizardEventStepCalendarType"
 import { WizardEventStepPromotionRules } from "./wizard/event/WizardEventStepPromotionRules"
 import { WizardEventStepScoringRules } from "./wizard/event/WizardEventStepScoringRules"
+import { DIALOGUE } from "@/lib/dialogue"
 
 interface EventCreateWizardDialogProps {
     open: boolean
@@ -186,7 +187,7 @@ export function EventCreateWizardDialog({
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="sm:max-w-[640px] max-h-[90vh] overflow-y-auto bg-white">
+            <DialogContent className={`sm:max-w-[640px] bg-white ${DIALOGUE}`}>
                 <DialogHeader>
                     <DialogTitle>
                         {isEditing ? "Modifier l'événement" : "Créer un événement"}

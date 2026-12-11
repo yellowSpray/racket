@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Calendar03Icon, Clock01Icon } from "hugeicons-react"
+import { DIALOGUE } from "@/lib/dialogue"
 
 interface MatchScoreDialogProps {
     open: boolean
@@ -132,7 +133,7 @@ export function MatchScoreDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[560px] bg-white">
+            <DialogContent className={`sm:max-w-[560px] bg-white ${DIALOGUE}`}>
                 <DialogHeader>
                     <DialogTitle>
                         {fullName(rowPlayer)} <span className="text-muted-foreground font-normal">contre</span> {fullName(opponent)}

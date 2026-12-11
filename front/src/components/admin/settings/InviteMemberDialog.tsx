@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { DIALOGUE } from "@/lib/dialogue"
 
 interface InviteMemberDialogProps {
     open: boolean
@@ -39,7 +40,7 @@ export function InviteMemberDialog({ open, onOpenChange, onConfirm, loading }: I
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="bg-white">
+            <DialogContent className={`bg-white ${DIALOGUE}`}>
                 <DialogHeader>
                     <DialogTitle>Inviter un membre</DialogTitle>
                     <DialogDescription>

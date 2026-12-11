@@ -28,6 +28,7 @@ import { WizardStepRegistrations } from "./wizard/WizardStepRegistrations"
 import { WizardStepGroups } from "./wizard/WizardStepGroups"
 import { WizardStepMatches } from "./wizard/WizardStepMatches"
 import { Tick02Icon } from "hugeicons-react"
+import { DIALOGUE } from "@/lib/dialogue"
 
 interface EventWizardDialogProps {
     open: boolean
@@ -182,7 +183,7 @@ export function EventWizardDialog({ open, onOpenChange, event, onSuccess, clubDe
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className={`max-h-[90vh] overflow-y-auto bg-white transition-[max-width] ${activeStep >= 4 ? 'sm:max-w-[95vw] lg:max-w-[1200px]' : activeStep === 3 ? 'sm:max-w-[760px]' : 'sm:max-w-[700px]'}`}>
+            <DialogContent className={`${DIALOGUE} bg-white transition-[max-width] ${activeStep >= 4 ? 'sm:max-w-[95vw] lg:max-w-[1200px]' : activeStep === 3 ? 'sm:max-w-[760px]' : 'sm:max-w-[700px]'}`}>
                 <DialogHeader>
                     <DialogTitle>
                         {isEditing ? "Modifier l'événement" : "Créer un événement"}

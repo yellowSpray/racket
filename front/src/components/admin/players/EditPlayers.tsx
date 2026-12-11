@@ -36,6 +36,7 @@ import { MultiDateCalendar } from "@/components/ui/multi-date-calendar"
 import { UserGroupIcon, EuroIcon, Add01Icon } from 'hugeicons-react';
 import type { PlayerType, PaymentStatus } from "@/types/player";
 import { paymentSeriesLabel, paymentFullLabel } from "@/lib/paymentLabels"
+import { DIALOGUE } from "@/lib/dialogue"
 
 interface EditPlayersProps {
     mode?: "edit" | "create"
@@ -455,7 +456,7 @@ export function EditPlayers ({ mode = "edit", playerData, onSave, onPaymentChang
                     </Button>
                 </DialogTrigger>
             )}
-                <DialogContent>
+                <DialogContent className={DIALOGUE}>
                     <div
                         onKeyDown={(e) => {
                             if(e.key === "Enter") {

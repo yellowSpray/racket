@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Tick02Icon, Copy01Icon } from "hugeicons-react"
 import { buildEmbedSnippet, buildEmbedUrl } from "@/lib/embedSnippet"
+import { DIALOGUE } from "@/lib/dialogue"
 
 interface EmbedDrawsDialogProps {
     open: boolean
@@ -66,7 +67,7 @@ export function EmbedDrawsDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[640px] bg-white">
+            <DialogContent className={`sm:max-w-[640px] bg-white ${DIALOGUE}`}>
                 <DialogHeader>
                     <DialogTitle>Intégrer les tableaux</DialogTitle>
                     <DialogDescription>

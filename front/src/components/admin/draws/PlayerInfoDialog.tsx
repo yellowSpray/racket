@@ -18,6 +18,7 @@ import {
     ChartDecreaseIcon,
     StarIcon,
 } from "hugeicons-react"
+import { DIALOGUE } from "@/lib/dialogue"
 
 interface PlayerInfoDialogProps {
     open: boolean
@@ -80,7 +81,7 @@ export function PlayerInfoDialog({ open, onOpenChange, player, details }: Player
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[520px] bg-white">
+            <DialogContent className={`sm:max-w-[520px] bg-white ${DIALOGUE}`}>
                 <DialogHeader>
                     <DialogTitle>{fullName}</DialogTitle>
                     <DialogDescription>

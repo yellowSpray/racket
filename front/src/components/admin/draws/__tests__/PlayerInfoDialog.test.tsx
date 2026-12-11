@@ -120,4 +120,13 @@ describe('PlayerInfoDialog', () => {
         )
         expect(baseElement.textContent).not.toContain('—')
     })
+
+    /*
+     * Gabarit commun des dialogues, lib/dialogue : la piste de la grille se
+     * retrecit sous son contenu et le dialogue ne depasse pas l'ecran.
+     */
+    it('borne le dialogue a la largeur et a la hauteur de l ecran', () => {
+        setup()
+        expect(screen.getByRole('dialog')).toHaveClass('grid-cols-[minmax(0,1fr)]', 'max-h-[calc(100dvh-2rem)]', 'overflow-y-auto')
+    })
 })

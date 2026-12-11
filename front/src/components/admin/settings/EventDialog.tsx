@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { MultiDateCalendar } from "@/components/ui/multi-date-calendar"
+import { DIALOGUE } from "@/lib/dialogue"
 
 export interface ClubDefaults {
     startTime?: string
@@ -147,7 +148,7 @@ export function EventDialog({ open, onOpenChange, event, round, onSuccess, clubD
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[600px] bg-white max-h-[90vh] overflow-y-auto">
+            <DialogContent className={`sm:max-w-[600px] bg-white ${DIALOGUE}`}>
                 <form onSubmit={handleSubmit}>
 
                     <DialogHeader>
