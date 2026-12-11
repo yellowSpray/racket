@@ -82,4 +82,49 @@ describe('EventsManager', () => {
             expect(screen.queryByText('Aucun événement')).not.toBeInTheDocument()
         })
     })
+
+    /*
+     * La carte d'un evenement fait 1009 px a 1280 et 343 sur un telephone, et
+     * la barre laterale lui retire 207 px a partir de 1024 sans qu'aucune
+     * media query le voie. Ses lignes se mettent donc en page d'apres la
+     * largeur de la carte, conteneur nomme `evenement`.
+     */
+    describe('a toutes les largeurs', () => {
+        it('fait de chaque carte d evenement un conteneur nomme', () => {
+            const { container } = setup()
+            expect(container.querySelector('[data-evenement]')).toHaveClass('@container/evenement')
+        })
+
+        /*
+         * Le nom recevait un dixieme de la ligne : « Bo… » a 768 px et
+         * « Boxes mixt… » meme a 1440. Il prend maintenant ce que le lien et
+         * l'interrupteur laissent, et l'infobulle le donne en entier.
+         */
+        it('laisse au nom de l evenement la place que le reste lui laisse', () => {
+            setup()
+            const bouton = screen.getByRole('button', { name: /Interclub/ })
+            expect(bouton).toHaveClass('min-w-0')
+            expect(bouton).toHaveAttribute('title', "Paramètres de Interclub")
+            expect(screen.getByText('Interclub')).toHaveClass('truncate')
+        })
+
+        /*
+         * En dessous du seuil, une serie se lit sur trois lignes : le numero et
+         * son etat avec la suppression, la frise sur toute la largeur, puis les
+         * horaires, les terrains et les joueurs. Au-dessus, une seule ligne.
+         */
+        it('passe la ligne d une serie sur trois lignes sous le seuil, sur une au-dessus', () => {
+            const { container } = setup()
+            const ligne = container.querySelector('[data-ligne-serie]')
+            expect(ligne).toHaveClass('flex-wrap')
+            expect(ligne).toHaveClass('@min-[52rem]/evenement:flex-nowrap')
+            expect(container.querySelector('[data-frise]')).toHaveClass('basis-full')
+        })
+
+        it('garde le libelle Terrains, Joueurs et les horaires dans la ligne', () => {
+            setup()
+            expect(screen.getByText('Terrains')).toBeInTheDocument()
+            expect(screen.getByText('Joueurs')).toBeInTheDocument()
+        })
+    })
 })

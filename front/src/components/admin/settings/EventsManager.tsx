@@ -57,7 +57,7 @@ function RoundTimeline({ round: r }: { round: EventRound }) {
 
     if (!hasDate) {
         return (
-            <div className="col-span-4 relative mx-20" style={{ height: 52 }}>
+            <div className="relative" style={{ height: 52 }}>
                 <div className="absolute inset-0 flex items-center gap-2">
                     <div className="flex-1 h-px bg-gray-200" />
                     <span className="text-[10px] text-gray-400 shrink-0">Dates non configurées</span>
@@ -68,7 +68,7 @@ function RoundTimeline({ round: r }: { round: EventRound }) {
     }
 
     return (
-        <div className="col-span-4 relative mx-20" style={{ height: 52 }}>
+        <div className="relative" style={{ height: 52 }}>
             {/* Ligne de fond */}
             <div className="absolute left-0 right-0 h-px bg-gray-200" style={{ top: LINE }} />
 
@@ -155,59 +155,87 @@ interface RoundRowProps {
     onDelete: () => void
 }
 
+/*
+ * LA LIGNE D'UNE SERIE SE MET EN PAGE D'APRES LA LARGEUR DE SA CARTE, conteneur
+ * nomme `evenement`, et non d'apres l'ecran : la barre laterale retire 207 px a
+ * la carte a partir de 1024 sans qu'aucune media query le voie.
+ *
+ * Au-dessus de 52rem, 832 px de carte, une seule ligne : le numero, la frise,
+ * puis quatre faits a largeur fixe et la suppression. La ligne etait une
+ * grille de dix fractions, et a 1024 px les heures chevauchaient deja
+ * « Terrains » : une fraction ne tient pas un contenu de taille fixe. 832 est
+ * la somme des largeurs fixes, 504 px, plus le plancher de la frise et ses
+ * marges, 288, plus les gouttieres.
+ *
+ * En dessous, trois lignes. Le numero et son etat, la suppression au bout ;
+ * la frise sur toute la largeur ; les horaires, les terrains, les joueurs et
+ * les mouvements, qui passent a la ligne s'il le faut. Un seul JSX pour les
+ * deux : l'ordre visuel change par `order`, et les faits deviennent des
+ * enfants directs de la ligne par `display: contents`.
+ *
+ * Les classes sont ecrites en entier, jamais assemblees : Tailwind ne genere
+ * que celles qu'il lit telles quelles dans les sources.
+ */
 function RoundRow({ round: r, deletingRoundId, onEdit, onDelete }: RoundRowProps) {
     const s = getRoundStatus(r)
 
     return (
         <div
-            className="grid grid-cols-10 items-center py-5 m-2 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors"
+            data-ligne-serie
+            className="m-2 flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-3 rounded-xl px-3 py-4 transition-colors hover:bg-gray-100 @min-[52rem]/evenement:flex-nowrap @min-[52rem]/evenement:gap-x-2 @min-[52rem]/evenement:px-0"
             onClick={onEdit}
         >
-            {/* Série + statut */}
-            <div className="flex flex-col items-center gap-0.5 px-2">
+            {/* Série + statut : cote a cote en dessous du seuil, empiles au-dessus */}
+            <div className="order-1 flex items-center gap-2 @min-[52rem]/evenement:order-none @min-[52rem]/evenement:w-24 @min-[52rem]/evenement:shrink-0 @min-[52rem]/evenement:flex-col @min-[52rem]/evenement:gap-0.5">
                 <span className="text-xs font-medium text-gray-700">Série {r.round_number}</span>
                 <Badge variant={s.variant}>{s.label}</Badge>
             </div>
 
-            {/* Timeline */}
-            <RoundTimeline round={r} />
-
-            {/* Heures */}
-            <div className="flex items-center justify-center gap-1">
-                <Clock01Icon className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-                <span className="text-xs text-gray-500">{formatTime(r.start_time) ?? <span className="text-gray-300">-</span>}</span>
-                <span className="text-xs text-gray-400">-</span>
-                <span className="text-xs text-gray-400">{formatTime(r.end_time) ?? <span className="text-gray-300">-</span>}</span>
+            {/* Timeline : ses etiquettes sont centrees sur les points des deux
+                bouts, d'ou une marge de la moitie d'une date de chaque cote. */}
+            <div data-frise className="order-3 basis-full px-8 @min-[52rem]/evenement:order-none @min-[52rem]/evenement:min-w-56 @min-[52rem]/evenement:flex-1 @min-[52rem]/evenement:basis-auto">
+                <RoundTimeline round={r} />
             </div>
 
-            {/* Terrains */}
-            <div className="flex items-center justify-center gap-1">
-                <DashedLine02Icon className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-                <span className="text-xs text-gray-400">Terrains</span>
-                <span className="text-xs text-gray-700 font-medium">{r.number_of_courts ?? <span className="text-gray-300">-</span>}</span>
+            <div className="order-4 flex basis-full flex-wrap items-center gap-x-4 gap-y-1 @min-[52rem]/evenement:contents">
+                {/* Heures */}
+                <div className="flex items-center gap-1 @min-[52rem]/evenement:w-28 @min-[52rem]/evenement:shrink-0 @min-[52rem]/evenement:justify-center">
+                    <Clock01Icon className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+                    <span className="text-xs text-gray-500">{formatTime(r.start_time) ?? <span className="text-gray-300">-</span>}</span>
+                    <span className="text-xs text-gray-400">-</span>
+                    <span className="text-xs text-gray-400">{formatTime(r.end_time) ?? <span className="text-gray-300">-</span>}</span>
+                </div>
+
+                {/* Terrains */}
+                <div className="flex items-center gap-1 @min-[52rem]/evenement:w-24 @min-[52rem]/evenement:shrink-0 @min-[52rem]/evenement:justify-center">
+                    <DashedLine02Icon className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+                    <span className="text-xs text-gray-400">Terrains</span>
+                    <span className="text-xs text-gray-700 font-medium">{r.number_of_courts ?? <span className="text-gray-300">-</span>}</span>
+                </div>
+
+                {/* Joueurs */}
+                <div className="flex items-center gap-1 @min-[52rem]/evenement:w-24 @min-[52rem]/evenement:shrink-0 @min-[52rem]/evenement:justify-center">
+                    <UserGroupIcon className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+                    <span className="text-xs text-gray-400">Joueurs</span>
+                    <span className="text-xs text-gray-700 font-medium">{r.player_count ?? 0}</span>
+                </div>
+
+                {/* Nouveaux / Désinscrits */}
+                <div className="flex items-center gap-1.5 @min-[52rem]/evenement:w-16 @min-[52rem]/evenement:shrink-0 @min-[52rem]/evenement:justify-center">
+                    {(r.new_player_count ?? 0) > 0 && (
+                        <span className="text-xs text-emerald-600 font-medium">+{r.new_player_count}</span>
+                    )}
+                    {(r.removed_player_count ?? 0) > 0 && (
+                        <span className="text-xs text-red-500 font-medium">-{r.removed_player_count}</span>
+                    )}
+                </div>
             </div>
 
-            {/* Joueurs */}
-            <div className="flex items-center justify-center gap-1">
-                <UserGroupIcon className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-                <span className="text-xs text-gray-400">Joueurs</span>
-                <span className="text-xs text-gray-700 font-medium">{r.player_count ?? 0}</span>
-            </div>
-
-            {/* Nouveaux / Désinscrits */}
-            <div className="flex items-center justify-center gap-1.5">
-                {(r.new_player_count ?? 0) > 0 && (
-                    <span className="text-xs text-emerald-600 font-medium">+{r.new_player_count}</span>
-                )}
-                {(r.removed_player_count ?? 0) > 0 && (
-                    <span className="text-xs text-red-500 font-medium">-{r.removed_player_count}</span>
-                )}
-            </div>
-
-            {/* Supprimer */}
-            <div className="flex items-center justify-center">
+            {/* Supprimer : au bout de la premiere ligne en dessous du seuil */}
+            <div className="order-2 ml-auto flex items-center justify-center @min-[52rem]/evenement:order-none @min-[52rem]/evenement:ml-0 @min-[52rem]/evenement:w-10 @min-[52rem]/evenement:shrink-0">
                 <Button
                     variant="icon" size="icon" className="border-0 h-6 w-6"
+                    aria-label={`Supprimer la série ${r.round_number}`}
                     disabled={deletingRoundId === r.id}
                     onClick={(e) => { e.stopPropagation(); onDelete() }}
                 >
@@ -306,26 +334,34 @@ export function EventsManager({ recherche = "" }: { recherche?: string } = {}) {
                             : 1
 
                         return (
-                            <div key={event.id} className="border border-gray-200 rounded-lg overflow-hidden">
-                                {/* En-tête event */}
-                                <div className="grid grid-cols-10 bg-gray-100 border-b border-gray-200">
+                            <div key={event.id} data-evenement className="@container/evenement border border-gray-200 rounded-lg overflow-hidden">
+                                {/*
+                                  * En-tete : le nom prend ce que le lien et
+                                  * l'interrupteur laissent, au lieu du dixieme
+                                  * de ligne qui le coupait a « Bo… » a 768 px.
+                                  * Sous 32rem de carte, le lien se reduit a son
+                                  * pictogramme et l'interrupteur descend sur
+                                  * une seconde ligne, sinon le nom tombe a une
+                                  * dizaine de lettres sur un telephone.
+                                  */}
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-gray-100 border-b border-gray-200 px-3 py-1.5 @min-[32rem]/evenement:flex-nowrap">
                                     <button
                                         onClick={() => openEventWizard(event)}
-                                        className="flex items-center justify-center gap-1.5 px-2 py-2 group"
-                                        title="Paramètres de l'événement"
+                                        className="group flex min-w-0 flex-1 items-center gap-1.5 py-1 text-left"
+                                        title={`Paramètres de ${event.event_name}`}
                                     >
                                         <span className="font-semibold text-sm truncate">{event.event_name}</span>
                                         <Settings01Icon className="h-3.5 w-3.5 shrink-0 text-gray-400 group-hover:text-gray-600 transition-colors" />
                                     </button>
-                                    <div className="col-span-8 flex items-center justify-end pr-3">
-                                        {/* Le lien appartient a l'evenement, il est donc pose sur sa ligne. */}
-                                        <EventInviteLink
-                                            inviteUrl={event.invite_token ? getInviteUrl(event.invite_token) : ""}
-                                            eventName={event.event_name}
-                                        />
-                                    </div>
-                                    <label className="flex items-center justify-center gap-1.5 py-2 cursor-pointer select-none">
-                                        <span className="text-xs text-gray-500">Renouvellement auto</span>
+                                    {/* Le lien appartient a l'evenement, il est donc pose sur sa ligne. */}
+                                    <EventInviteLink
+                                        inviteUrl={event.invite_token ? getInviteUrl(event.invite_token) : ""}
+                                        eventName={event.event_name}
+                                        className="size-8 shrink-0 px-0 has-[>svg]:px-0 @min-[32rem]/evenement:w-auto @min-[32rem]/evenement:px-3 @min-[32rem]/evenement:has-[>svg]:px-2.5"
+                                        classeLibelle="sr-only @min-[32rem]/evenement:not-sr-only"
+                                    />
+                                    <label className="flex basis-full items-center gap-2 py-1 cursor-pointer select-none @min-[32rem]/evenement:basis-auto @min-[32rem]/evenement:shrink-0">
+                                        <span className="text-xs text-gray-500 whitespace-nowrap">Renouvellement auto</span>
                                         <Switch
                                             checked={event.auto_renew ?? false}
                                             onCheckedChange={(v) => handleToggleAutoRenew(event, v)}

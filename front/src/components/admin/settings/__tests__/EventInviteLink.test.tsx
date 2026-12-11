@@ -65,4 +65,27 @@ describe('EventInviteLink', () => {
             expect(bouton.className).not.toContain('border-2')
         })
     })
+
+    /*
+     * Sur la ligne d'un evenement, la place depend de la largeur de sa carte,
+     * que seule une container query voit. Le libelle reste dans le bouton et
+     * c'est l'appelant qui decide quand il se voit : un seul bouton, donc une
+     * seule copie et une seule confirmation, quelle que soit la largeur.
+     */
+    describe('avec un libelle que l appelant peut masquer', () => {
+        it('habille le libelle de la classe recue sans toucher au nom accessible', () => {
+            render(<EventInviteLink inviteUrl="https://ef.test/i/abc" eventName="Mixed" classeLibelle="sr-only" />)
+
+            expect(screen.getByText("Lien d'invitation")).toHaveClass('sr-only')
+            expect(screen.getByRole('button', { name: /Mixed/ })).toBeInTheDocument()
+        })
+
+        it('habille de meme la confirmation', async () => {
+            render(<EventInviteLink inviteUrl="https://ef.test/i/abc" eventName="Mixed" classeLibelle="sr-only" />)
+
+            fireEvent.click(screen.getByRole('button'))
+
+            await waitFor(() => expect(screen.getByText('Copié')).toHaveClass('sr-only'))
+        })
+    })
 })

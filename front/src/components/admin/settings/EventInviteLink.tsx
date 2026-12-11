@@ -14,6 +14,13 @@ interface EventInviteLinkProps {
      * qui dupliquerait la copie et sa confirmation.
      */
     iconOnly?: boolean
+    /**
+     * Classe du libelle visible, « Lien d'invitation » puis « Copié ». Sur la
+     * ligne d'un evenement, c'est la largeur de la carte qui decide s'il se
+     * voit, et seule une container query de l'appelant la connait. Le nom
+     * accessible ne bouge pas, il est porte par le bouton.
+     */
+    classeLibelle?: string
 }
 
 /**
@@ -24,7 +31,7 @@ interface EventInviteLinkProps {
  * reglages du club. Sa place est sur la ligne de l'evenement qu'il ouvre, d'ou
  * une forme compacte plutot qu'un champ de saisie.
  */
-export function EventInviteLink({ inviteUrl, eventName, className, iconOnly }: EventInviteLinkProps) {
+export function EventInviteLink({ inviteUrl, eventName, className, iconOnly, classeLibelle }: EventInviteLinkProps) {
     const [copied, setCopied] = useState(false)
 
     if (!inviteUrl) return null
@@ -66,9 +73,9 @@ export function EventInviteLink({ inviteUrl, eventName, className, iconOnly }: E
             onClick={copier}
         >
             {copied ? (
-                <><Tick02Icon size={14} className="text-green-600" /> Copié</>
+                <><Tick02Icon size={14} className="text-green-600" /> <span className={classeLibelle}>Copié</span></>
             ) : (
-                <><Link04Icon size={14} /> Lien d'invitation</>
+                <><Link04Icon size={14} /> <span className={classeLibelle}>Lien d'invitation</span></>
             )}
         </Button>
     )
