@@ -30,4 +30,11 @@ describe('WizardStepCalendar', () => {
         expect(bloc).toHaveClass('@container/calendrier')
         expect(bloc?.firstElementChild).toHaveClass('grid-cols-1', '@min-[32rem]/calendrier:grid-cols-2')
     })
+
+    // La croix qui retire un jour n'avait pas de nom : « bouton », rien d'autre.
+    it('nomme le bouton qui retire un jour choisi', () => {
+        const round = { id: 'r1', event_id: 'e1', round_number: 1, start_date: '', end_date: '', number_of_courts: 3, status: 'upcoming' as const, playing_dates: ['2026-12-17'] }
+        render(<WizardStepCalendar event={null} round={round} configData={configData} onSave={vi.fn()} onPrevious={vi.fn()} />)
+        expect(screen.getByRole('button', { name: /^Retirer le jeu\. 17 déc\./ })).toBeInTheDocument()
+    })
 })

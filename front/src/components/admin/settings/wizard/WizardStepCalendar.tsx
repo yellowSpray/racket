@@ -197,6 +197,7 @@ export function WizardStepCalendar({ event, round, configData, onSave, onPreviou
                                             <button
                                                 type="button"
                                                 onClick={() => setPlayingDates(playingDates.filter(d => d !== date))}
+                                                aria-label={`Retirer le ${new Date(date + "T00:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}`}
                                                 className="ml-1 text-muted-foreground hover:text-foreground"
                                             >
                                                 <Cancel01Icon className="h-3 w-3" />
