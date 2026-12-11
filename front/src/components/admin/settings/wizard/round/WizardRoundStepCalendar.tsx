@@ -34,8 +34,14 @@ function CalendarDaySelection({
 }) {
     const sorted = useMemo(() => [...playingDates].sort(), [playingDates])
 
+    /*
+     * Sous 32rem, le calendrier puis les jours choisis et la date limite
+     * s'empilent. Cote a cote, le calendrier recevait 160 px a 375 et les
+     * jours de la semaine se chevauchaient, « Lun » dans 15 px.
+     */
     return (
-        <div className="grid grid-cols-2 gap-6">
+        <div data-calendrier className="@container/calendrier">
+        <div className="grid grid-cols-1 gap-6 @min-[32rem]/calendrier:grid-cols-2">
             <div className="grid gap-2">
                 <Label>
                     Jours des matchs <span className="text-red-500">*</span>
@@ -93,6 +99,7 @@ function CalendarDaySelection({
                     />
                 </div>
             </div>
+        </div>
         </div>
     )
 }
