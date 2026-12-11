@@ -24,4 +24,10 @@ describe('EmbedDrawsDialog', () => {
         setup()
         expect(screen.getByRole('dialog')).toHaveClass('grid-cols-[minmax(0,1fr)]', 'max-h-[calc(100dvh-2rem)]', 'overflow-y-auto')
     })
+
+    // A 320 px, « Copier le lien seul » sortait du dialogue de 23 px.
+    it('laisse les deux boutons de copie passer a la ligne', () => {
+        setup()
+        expect(screen.getByRole('button', { name: /Copier le code/ }).parentElement).toHaveClass('flex-wrap')
+    })
 })

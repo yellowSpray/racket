@@ -142,7 +142,8 @@ export function EmbedDrawsDialog({
                             <pre className="rounded-lg border border-border bg-muted/40 p-3 text-xs overflow-x-auto whitespace-pre">
                                 {snippet}
                             </pre>
-                            <div className="flex items-center gap-2">
+                            {/* A 320 px, les deux boutons ne tiennent pas sur une ligne. */}
+                            <div className="flex flex-wrap items-center gap-2">
                                 <Button variant="default" size="sm" onClick={() => copy(snippet, "code")}>
                                     {copied === "code"
                                         ? <><Tick02Icon size={14} /> Copié</>
