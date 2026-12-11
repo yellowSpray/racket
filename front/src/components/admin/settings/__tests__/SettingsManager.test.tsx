@@ -110,4 +110,32 @@ describe('SettingsManager', () => {
         expect(screen.getByText(/aucun club/i)).toBeInTheDocument()
         expect(screen.queryByRole('tab')).not.toBeInTheDocument()
     })
+
+    /*
+     * Le menu des rubriques gardait ses 240 px a toutes les largeurs : a 375
+     * le panneau tombait a 80 px et chaque phrase s'ecrivait mot par mot. Sous
+     * 52rem de page, il passe en barre horizontale au-dessus du panneau. Le
+     * seuil se lit sur la largeur de la page, conteneur nomme `reglages`,
+     * parce que la barre laterale lui retire 207 px a partir de 1024.
+     */
+    describe('a toutes les largeurs', () => {
+        it('fait de la page un conteneur nomme', () => {
+            const { container } = render(<SettingsManager />)
+            expect(container.firstElementChild).toHaveClass('@container/reglages')
+        })
+
+        it('pose le menu en barre au-dessus du panneau sous le seuil, en colonne a cote au-dessus', () => {
+            render(<SettingsManager />)
+            const menu = screen.getByRole('tablist', { name: 'Rubriques des paramètres' })
+            expect(menu).toHaveClass('flex-row', 'overflow-x-auto')
+            expect(menu).toHaveClass('@min-[52rem]/reglages:flex-col', '@min-[52rem]/reglages:w-60')
+        })
+
+        it('garde chaque rubrique sur une ligne dans la barre', () => {
+            render(<SettingsManager />)
+            for (const onglet of screen.getAllByRole('tab')) {
+                expect(onglet).toHaveClass('shrink-0', 'whitespace-nowrap')
+            }
+        })
+    })
 })

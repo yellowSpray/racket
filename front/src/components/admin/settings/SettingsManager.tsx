@@ -85,12 +85,29 @@ export function SettingsManager() {
     const section = SETTINGS_SECTIONS.find(s => s.id === activeSection) ?? SETTINGS_SECTIONS[0]
 
     return (
-        <div className="h-full flex gap-6 min-h-0">
+        /*
+         * SOUS 52REM DE PAGE, LE MENU PASSE AU-DESSUS DU PANNEAU, en barre
+         * horizontale qui defile au doigt. Il gardait ses 240 px a toutes les
+         * largeurs : a 375 le panneau tombait a 80 px et chaque phrase
+         * s'ecrivait mot par mot. 52rem, c'est le menu, sa gouttiere et les
+         * 560 px que demande la carte des terrains. Container query et non
+         * `lg:` : la barre laterale retire 207 px a la page a partir de 1024.
+         *
+         * Pas de barre de defilement dessinee sous la barre : Windows en pose
+         * une classique de 15 px. La rubrique coupee au bord dit qu'il y en a
+         * d'autres.
+         *
+         * Elle ne deborde pas dans la gouttiere, meme sur telephone. Son
+         * parent coupe ce qui depasse, et un clic sur une rubrique la fait
+         * defiler jusqu'a elle : le navigateur decalait alors toute la page
+         * de 16 px vers la gauche, dans une boite sans barre pour revenir.
+         */
+        <div className="@container/reglages flex h-full min-h-0 flex-col gap-4 @min-[52rem]/reglages:flex-row @min-[52rem]/reglages:gap-6">
             <nav
                 role="tablist"
                 aria-orientation="vertical"
                 aria-label="Rubriques des paramètres"
-                className="w-60 shrink-0 flex flex-col gap-1"
+                className="flex shrink-0 flex-row gap-1 overflow-x-auto [scrollbar-width:none] @min-[52rem]/reglages:w-60 @min-[52rem]/reglages:flex-col @min-[52rem]/reglages:overflow-visible"
             >
                 {SETTINGS_SECTIONS.map(({ id, label, icon: Icon }) => {
                     const selected = id === activeSection
@@ -103,7 +120,7 @@ export function SettingsManager() {
                             aria-controls={`settings-panel-${id}`}
                             onClick={() => setActiveSection(id)}
                             className={cn(
-                                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-left transition-colors",
+                                "flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-left transition-colors",
                                 selected
                                     ? "bg-primary/10 text-primary font-medium"
                                     : "text-muted-foreground hover:bg-muted hover:text-foreground",

@@ -109,7 +109,7 @@ export function EventDefaultsCard({
     }
 
     return (
-        <Card className={cn(className)}>
+        <Card className={cn("@container/defauts", className)}>
             <CardHeader>
                 <div className="flex flex-col items-start gap-3">
                     <CardTitle className="flex flex-row items-center gap-2">
@@ -146,7 +146,7 @@ export function EventDefaultsCard({
             </CardHeader>
             <CardContent className="flex-1 flex flex-col">
                 <div className="flex flex-col bg-muted/50 rounded-lg p-5 divide-y divide-border [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 gap-3 @min-[28rem]/defauts:grid-cols-3">
                         <div className="grid gap-1.5">
                             <Label htmlFor="default_start_time" className="text-xs text-muted-foreground">Heure de début</Label>
                             <Input
@@ -187,8 +187,8 @@ export function EventDefaultsCard({
                             </div>
                         </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <Label className="text-xs text-muted-foreground shrink-0">Joueurs par groupe par défaut</Label>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 @min-[28rem]/defauts:flex-nowrap">
+                        <Label className="basis-full text-xs text-muted-foreground shrink-0 @min-[28rem]/defauts:basis-auto">Joueurs par groupe par défaut</Label>
                         <span className="text-xs font-semibold w-4 text-center">{minPlayers}</span>
                         <Slider
                             min={2}
@@ -203,8 +203,8 @@ export function EventDefaultsCard({
                         <span className="text-xs font-semibold w-4 text-center">{maxPlayers}</span>
                     </div>
                     <div className="flex flex-col gap-3">
-                        <div className="flex items-center gap-3">
-                            <Label htmlFor="default_member_fee" className="text-xs text-muted-foreground w-52 shrink-0">Montant facturé aux membres</Label>
+                        <div className="flex flex-col gap-1.5 @min-[28rem]/defauts:flex-row @min-[28rem]/defauts:items-center @min-[28rem]/defauts:gap-3">
+                            <Label htmlFor="default_member_fee" className="text-xs text-muted-foreground shrink-0 @min-[28rem]/defauts:w-52">Montant facturé aux membres</Label>
                             <div className="relative flex-1">
                                 <Input
                                     id="default_member_fee"
@@ -219,8 +219,8 @@ export function EventDefaultsCard({
                                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">€</span>
                             </div>
                         </div>
-                        <div className="flex items-center gap-3">
-                            <Label htmlFor="default_visitor_fee" className="text-xs text-muted-foreground w-52 shrink-0">Montant facturé aux visiteurs</Label>
+                        <div className="flex flex-col gap-1.5 @min-[28rem]/defauts:flex-row @min-[28rem]/defauts:items-center @min-[28rem]/defauts:gap-3">
+                            <Label htmlFor="default_visitor_fee" className="text-xs text-muted-foreground shrink-0 @min-[28rem]/defauts:w-52">Montant facturé aux visiteurs</Label>
                             <div className="relative flex-1">
                                 <Input
                                     id="default_visitor_fee"
@@ -238,7 +238,7 @@ export function EventDefaultsCard({
                         </div>
                     </div>
                     <div className="flex flex-col gap-3">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-3">
                             <Label htmlFor="calendar_by_days" className="text-xs text-muted-foreground">Calendrier par jour sélectionné <span className="text-muted-foreground/60">(l'admin choisit les dates une par une)</span></Label>
                             <Switch
                                 id="calendar_by_days"
@@ -247,7 +247,7 @@ export function EventDefaultsCard({
                                 disabled={!editing}
                             />
                         </div>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-3">
                             <Label htmlFor="calendar_by_period" className="text-xs text-muted-foreground">Calendrier par période <span className="text-muted-foreground/60">(l'admin définit une date de début et de fin)</span></Label>
                             <Switch
                                 id="calendar_by_period"
@@ -258,7 +258,7 @@ export function EventDefaultsCard({
                         </div>
                     </div>
                     <div className="flex flex-col gap-3">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-3">
                             <div>
                                 <Label htmlFor="open-to-visitors" className="text-xs text-muted-foreground">Ouvert aux visiteurs</Label>
                                 <p className="text-xs text-muted-foreground/60 mt-0.5">Permet aux joueurs externes de découvrir vos événements</p>
@@ -270,7 +270,7 @@ export function EventDefaultsCard({
                                 aria-label="Ouvert aux visiteurs"
                             />
                         </div>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-3">
                             <div>
                                 <Label htmlFor="auto-renew-players" className="text-xs text-muted-foreground">Renouvellement automatique des joueurs</Label>
                                 <p className="text-xs text-muted-foreground/60 mt-0.5">Les joueurs sont automatiquement inscrits au prochain événement</p>

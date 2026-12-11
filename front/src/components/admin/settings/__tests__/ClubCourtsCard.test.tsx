@@ -102,4 +102,41 @@ describe('ClubCourtsCard', () => {
         render(<ClubCourtsCard {...defaultProps} />)
         expect(screen.getByText('Ajouter un terrain')).toBeInTheDocument()
     })
+
+    /*
+     * La table demandait 480 px : a 375 la colonne Fin et la suppression
+     * sortaient de la carte. Sous 30rem de carte, chaque terrain se lit sur
+     * deux lignes, le nom et la suppression puis les deux horaires. Les
+     * en-tetes de colonne disparaissent avec la table, chaque champ porte donc
+     * son propre nom.
+     */
+    describe('a toutes les largeurs', () => {
+        it('fait de la carte un conteneur nomme', () => {
+            const { container } = render(<ClubCourtsCard {...defaultProps} />)
+            expect(container.querySelector('[data-slot="card"]')).toHaveClass('@container/terrains')
+        })
+
+        it('nomme chaque champ d un terrain', () => {
+            render(<ClubCourtsCard {...defaultProps} />)
+            expect(screen.getByRole('textbox', { name: 'Nom du terrain Terrain 1' })).toBeInTheDocument()
+            expect(screen.getByLabelText('Début de Terrain 2')).toHaveValue('19:00')
+            expect(screen.getByLabelText('Fin de Terrain 2')).toHaveValue('23:00')
+        })
+
+        it('passe chaque terrain sur deux lignes sous le seuil', () => {
+            const { container } = render(<ClubCourtsCard {...defaultProps} />)
+            const ligne = container.querySelector('[data-terrain]')
+            // Deux colonnes egales pour les horaires : a 320 px, une troisieme
+            // colonne pour la suppression les ramenait a 88 px, « 07:( ».
+            expect(ligne).toHaveClass('grid-cols-2')
+            expect(ligne).toHaveClass('@min-[30rem]/terrains:grid-cols-[minmax(8rem,1fr)_7rem_7rem_2.5rem]')
+        })
+
+        it('empile les champs du formulaire d ajout sous le seuil', () => {
+            render(<ClubCourtsCard {...defaultProps} />)
+            fireEvent.click(screen.getByText('Ajouter un terrain'))
+            const grille = screen.getByLabelText('Nom').closest('.grid')?.parentElement
+            expect(grille).toHaveClass('grid-cols-1', '@min-[30rem]/terrains:grid-cols-3')
+        })
+    })
 })

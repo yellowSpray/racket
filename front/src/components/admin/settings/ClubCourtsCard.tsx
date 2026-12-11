@@ -9,14 +9,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table"
 import { PlusSignIcon, Delete02Icon, VolleyballIcon } from "hugeicons-react"
 import { CourtsSkeleton } from "@/components/shared/skeletons/SettingsSkeleton"
 
@@ -93,7 +85,7 @@ export function ClubCourtsCard({
     if (loading) return <CourtsSkeleton />
 
     return (
-        <Card className={cn(className)}>
+        <Card className={cn("@container/terrains", className)}>
             <CardHeader>
                 <CardTitle className="flex flex-row items-center gap-2">
                     <VolleyballIcon size={16} className="text-foreground" />
@@ -121,56 +113,70 @@ export function ClubCourtsCard({
                     </div>
                 ) : (
                     <>
-                        <div>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Terrain</TableHead>
-                                        <TableHead className="text-center">Début</TableHead>
-                                        <TableHead className="text-center">Fin</TableHead>
-                                        <TableHead className="text-center">Actions</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {courts.map((court) => (
-                                        <TableRow key={court.id}>
-                                            <TableCell>
-                                                <Input
-                                                    defaultValue={court.court_name}
-                                                    className="w-40"
-                                                    onBlur={(e) => handleNameUpdate(court.id, e.target.value)}
-                                                />
-                                            </TableCell>
-                                            <TableCell className="text-center">
-                                                <Input
-                                                    type="time"
-                                                    defaultValue={court.available_from}
-                                                    className="w-28 mx-auto"
-                                                    onBlur={(e) => handleTimeUpdate(court.id, 'available_from', e.target.value)}
-                                                />
-                                            </TableCell>
-                                            <TableCell className="text-center">
-                                                <Input
-                                                    type="time"
-                                                    defaultValue={court.available_to}
-                                                    className="w-28 mx-auto"
-                                                    onBlur={(e) => handleTimeUpdate(court.id, 'available_to', e.target.value)}
-                                                />
-                                            </TableCell>
-                                            <TableCell className="text-center">
-                                                <Button
-                                                    variant="icon"
-                                                    size="icon"
-                                                    onClick={() => onRemove(court.id)}
-                                                    aria-label="Supprimer le terrain"
-                                                >
-                                                    <Delete02Icon className="h-4 w-4 text-red-500" />
-                                                </Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
+                        {/*
+                          * Une liste en grille plutot qu'une table : sous 30rem
+                          * de carte, chaque terrain passe sur deux lignes, le
+                          * nom et la suppression puis les deux horaires, ce
+                          * qu'une rangee de table ne sait pas faire. Les
+                          * en-tetes ne se montrent qu'au-dessus, ou ils
+                          * coiffent des colonnes ; en dessous, chaque horaire
+                          * porte son libelle. Chaque champ a son nom
+                          * accessible dans les deux cas.
+                          */}
+                        <div role="list" aria-label="Terrains du club" className="flex flex-col gap-3 pt-2">
+                            <div aria-hidden className="hidden items-center gap-3 px-1 text-sm font-medium @min-[30rem]/terrains:grid @min-[30rem]/terrains:grid-cols-[minmax(8rem,1fr)_7rem_7rem_2.5rem]">
+                                <span>Terrain</span>
+                                <span className="text-center">Début</span>
+                                <span className="text-center">Fin</span>
+                                <span className="sr-only">Supprimer</span>
+                            </div>
+                            {courts.map((court) => (
+                                <div
+                                    key={court.id}
+                                    role="listitem"
+                                    data-terrain
+                                    className="grid grid-cols-2 items-end gap-x-3 gap-y-2 @min-[30rem]/terrains:grid-cols-[minmax(8rem,1fr)_7rem_7rem_2.5rem] @min-[30rem]/terrains:items-center"
+                                >
+                                    {/* Le nom et la suppression partagent la premiere ligne en
+                                        dessous du seuil ; au-dessus, ils redeviennent deux
+                                        cellules de la grille, la suppression en bout. */}
+                                    <div className="col-span-2 flex items-center gap-3 @min-[30rem]/terrains:contents">
+                                        <Input
+                                            defaultValue={court.court_name}
+                                            aria-label={`Nom du terrain ${court.court_name}`}
+                                            className="flex-1"
+                                            onBlur={(e) => handleNameUpdate(court.id, e.target.value)}
+                                        />
+                                        <Button
+                                            variant="icon"
+                                            size="icon"
+                                            onClick={() => onRemove(court.id)}
+                                            aria-label="Supprimer le terrain"
+                                            className="shrink-0 justify-self-center @min-[30rem]/terrains:order-last"
+                                        >
+                                            <Delete02Icon className="h-4 w-4 text-red-500" />
+                                        </Button>
+                                    </div>
+                                    <label className="grid gap-1">
+                                        <span className="text-xs text-muted-foreground @min-[30rem]/terrains:sr-only">Début</span>
+                                        <Input
+                                            type="time"
+                                            defaultValue={court.available_from}
+                                            aria-label={`Début de ${court.court_name}`}
+                                            onBlur={(e) => handleTimeUpdate(court.id, 'available_from', e.target.value)}
+                                        />
+                                    </label>
+                                    <label className="grid gap-1">
+                                        <span className="text-xs text-muted-foreground @min-[30rem]/terrains:sr-only">Fin</span>
+                                        <Input
+                                            type="time"
+                                            defaultValue={court.available_to}
+                                            aria-label={`Fin de ${court.court_name}`}
+                                            onBlur={(e) => handleTimeUpdate(court.id, 'available_to', e.target.value)}
+                                        />
+                                    </label>
+                                </div>
+                            ))}
                         </div>
                         <div className="flex justify-center mt-4">
                             <Button
@@ -186,7 +192,7 @@ export function ClubCourtsCard({
 
                 {showAddForm && (
                     <form onSubmit={handleAdd} data-testid="add-court-form" className="mt-4 p-4 border rounded-lg space-y-4">
-                        <div className="grid grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 gap-4 @min-[30rem]/terrains:grid-cols-3">
                             <div className="grid gap-2">
                                 <Label htmlFor="club_court_name">Nom</Label>
                                 <Input

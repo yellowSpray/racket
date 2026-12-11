@@ -121,4 +121,34 @@ describe('EventDefaultsCard', () => {
       expect(mockToggle).toHaveBeenCalledWith(true)
     })
   })
+
+  /*
+   * A 320 px la carte ne laisse que 200 px a son contenu : trois champs
+   * horaires cote a cote s'y vidaient, le curseur des joueurs tombait a zero
+   * et les montants sortaient de la carte. Sous 28rem de carte, tout
+   * s'empile.
+   */
+  describe('a toutes les largeurs', () => {
+    it('fait de la carte un conteneur nomme', () => {
+      const { container } = render(<EventDefaultsCard {...defaultProps} />)
+      expect(container.querySelector('[data-slot="card"]')).toHaveClass('@container/defauts')
+    })
+
+    it('empile les horaires sous le seuil, trois colonnes au-dessus', () => {
+      render(<EventDefaultsCard {...defaultProps} />)
+      const grille = screen.getByLabelText('Heure de début').closest('.grid')?.parentElement
+      expect(grille).toHaveClass('grid-cols-1', '@min-[28rem]/defauts:grid-cols-3')
+    })
+
+    it('pose le libelle d un montant au-dessus de son champ sous le seuil', () => {
+      render(<EventDefaultsCard {...defaultProps} />)
+      const ligne = screen.getByText('Montant facturé aux visiteurs').parentElement
+      expect(ligne).toHaveClass('flex-col', '@min-[28rem]/defauts:flex-row')
+    })
+
+    it('donne une ligne a lui au libelle des joueurs par groupe sous le seuil', () => {
+      render(<EventDefaultsCard {...defaultProps} />)
+      expect(screen.getByText('Joueurs par groupe par défaut')).toHaveClass('basis-full', '@min-[28rem]/defauts:basis-auto')
+    })
+  })
 })
