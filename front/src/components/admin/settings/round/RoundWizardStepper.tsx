@@ -18,9 +18,7 @@ import { WizardRoundStepCalendar } from "../wizard/round/WizardRoundStepCalendar
 import { WizardStepRegistrations } from "../wizard/WizardStepRegistrations"
 import { WizardStepGroups } from "../wizard/WizardStepGroups"
 import { WizardStepMatches } from "../wizard/WizardStepMatches"
-
-/** Sous 640 px, le titre d'une etape ne se voit que si elle est en cours. */
-const TITRE_ETAPE = "max-sm:hidden max-sm:data-[state=active]:block"
+import { TITRE_ETAPE } from "@/lib/etapes"
 
 interface RoundWizardStepperProps {
     event: Event

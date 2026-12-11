@@ -29,6 +29,7 @@ import { WizardStepGroups } from "./wizard/WizardStepGroups"
 import { WizardStepMatches } from "./wizard/WizardStepMatches"
 import { Tick02Icon } from "hugeicons-react"
 import { DIALOGUE } from "@/lib/dialogue"
+import { TITRE_ETAPE } from "@/lib/etapes"
 
 interface EventWizardDialogProps {
     open: boolean
@@ -206,7 +207,7 @@ export function EventWizardDialog({ open, onOpenChange, event, onSuccess, clubDe
                             <StepperTrigger>
                                 <StepperIndicator>1</StepperIndicator>
                             </StepperTrigger>
-                            <StepperTitle>Configuration</StepperTitle>
+                            <StepperTitle className={TITRE_ETAPE}>Configuration</StepperTitle>
                             <StepperSeparator />
                         </StepperItem>
 
@@ -218,7 +219,7 @@ export function EventWizardDialog({ open, onOpenChange, event, onSuccess, clubDe
                             <StepperTrigger>
                                 <StepperIndicator>2</StepperIndicator>
                             </StepperTrigger>
-                            <StepperTitle>Calendrier</StepperTitle>
+                            <StepperTitle className={TITRE_ETAPE}>Calendrier</StepperTitle>
                             <StepperSeparator />
                         </StepperItem>
 
@@ -230,7 +231,7 @@ export function EventWizardDialog({ open, onOpenChange, event, onSuccess, clubDe
                             <StepperTrigger>
                                 <StepperIndicator>3</StepperIndicator>
                             </StepperTrigger>
-                            <StepperTitle>Inscriptions</StepperTitle>
+                            <StepperTitle className={TITRE_ETAPE}>Inscriptions</StepperTitle>
                             <StepperSeparator />
                         </StepperItem>
 
@@ -242,7 +243,7 @@ export function EventWizardDialog({ open, onOpenChange, event, onSuccess, clubDe
                             <StepperTrigger>
                                 <StepperIndicator>4</StepperIndicator>
                             </StepperTrigger>
-                            <StepperTitle>Tableaux</StepperTitle>
+                            <StepperTitle className={TITRE_ETAPE}>Tableaux</StepperTitle>
                             <StepperSeparator />
                         </StepperItem>
 
@@ -254,7 +255,7 @@ export function EventWizardDialog({ open, onOpenChange, event, onSuccess, clubDe
                             <StepperTrigger>
                                 <StepperIndicator>5</StepperIndicator>
                             </StepperTrigger>
-                            <StepperTitle>Matchs</StepperTitle>
+                            <StepperTitle className={TITRE_ETAPE}>Matchs</StepperTitle>
                         </StepperItem>
                     </StepperNav>
 

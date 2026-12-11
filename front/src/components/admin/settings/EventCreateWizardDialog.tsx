@@ -31,6 +31,7 @@ import { WizardEventStepCalendarType } from "./wizard/event/WizardEventStepCalen
 import { WizardEventStepPromotionRules } from "./wizard/event/WizardEventStepPromotionRules"
 import { WizardEventStepScoringRules } from "./wizard/event/WizardEventStepScoringRules"
 import { DIALOGUE } from "@/lib/dialogue"
+import { TITRE_ETAPE } from "@/lib/etapes"
 
 interface EventCreateWizardDialogProps {
     open: boolean
@@ -209,7 +210,7 @@ export function EventCreateWizardDialog({
                             <StepperTrigger>
                                 <StepperIndicator>1</StepperIndicator>
                             </StepperTrigger>
-                            <StepperTitle>Nom</StepperTitle>
+                            <StepperTitle className={TITRE_ETAPE}>Nom</StepperTitle>
                             <StepperSeparator />
                         </StepperItem>
 
@@ -217,7 +218,7 @@ export function EventCreateWizardDialog({
                             <StepperTrigger>
                                 <StepperIndicator>2</StepperIndicator>
                             </StepperTrigger>
-                            <StepperTitle>Calendrier</StepperTitle>
+                            <StepperTitle className={TITRE_ETAPE}>Calendrier</StepperTitle>
                             <StepperSeparator />
                         </StepperItem>
 
@@ -225,7 +226,7 @@ export function EventCreateWizardDialog({
                             <StepperTrigger>
                                 <StepperIndicator>3</StepperIndicator>
                             </StepperTrigger>
-                            <StepperTitle>Promotion</StepperTitle>
+                            <StepperTitle className={TITRE_ETAPE}>Promotion</StepperTitle>
                             <StepperSeparator />
                         </StepperItem>
 
@@ -233,7 +234,7 @@ export function EventCreateWizardDialog({
                             <StepperTrigger>
                                 <StepperIndicator>4</StepperIndicator>
                             </StepperTrigger>
-                            <StepperTitle>Barème</StepperTitle>
+                            <StepperTitle className={TITRE_ETAPE}>Barème</StepperTitle>
                         </StepperItem>
                     </StepperNav>
 
