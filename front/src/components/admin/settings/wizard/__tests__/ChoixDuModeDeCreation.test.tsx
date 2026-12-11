@@ -28,6 +28,18 @@ describe('ChoixDuModeDeCreation', () => {
         expect(screen.queryByRole('button', { name: /Box précédent/ })).not.toBeInTheDocument()
     })
 
+    /*
+     * Le mode choisi est un etat, pas une action : il se dit en gris, comme les
+     * pastilles de filtre des joueurs. Seul Valider garde le vert.
+     */
+    it('dit le mode choisi en gris et laisse le vert a Valider', () => {
+        setup('manual')
+        const choisi = screen.getByRole('button', { name: /Manuel/ })
+        expect(choisi).toHaveClass('bg-muted', 'text-foreground')
+        expect(choisi.className).not.toMatch(/(^|\s)bg-primary/)
+        expect(screen.getByRole('button', { name: /Auto/ }).className).not.toMatch(/(^|\s)bg-(primary|muted)(\s|$)/)
+    })
+
     it('change de mode au clic', () => {
         const { onChange } = setup('auto')
         fireEvent.click(screen.getByRole('button', { name: /Manuel/ }))

@@ -22,13 +22,18 @@ interface ChoixDuModeDeCreationProps {
  *
  * Chaque mode dit s'il est choisi par `aria-pressed` : trois boutons dont un
  * seul est vert ne disaient rien a un lecteur d'ecran.
+ *
+ * Le mode choisi est un etat, pas une action : il se dit par un gris plein et
+ * un texte noir, comme les pastilles de filtre des joueurs, et non par le vert
+ * de la marque, que seul Valider garde.
  */
 export function ChoixDuModeDeCreation({ mode, onChange, avecSeriePrecedente, action }: ChoixDuModeDeCreationProps) {
     const bouton = (valeur: ModeDeCreation, libelle: string, icone: ReactNode) => (
         <Button
             type="button"
-            variant={mode === valeur ? "default" : "outline"}
+            variant="outline"
             size="sm"
+            className={mode === valeur ? "bg-muted text-foreground" : undefined}
             aria-pressed={mode === valeur}
             onClick={() => onChange(valeur)}
         >
