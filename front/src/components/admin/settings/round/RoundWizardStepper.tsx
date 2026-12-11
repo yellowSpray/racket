@@ -19,6 +19,9 @@ import { WizardStepRegistrations } from "../wizard/WizardStepRegistrations"
 import { WizardStepGroups } from "../wizard/WizardStepGroups"
 import { WizardStepMatches } from "../wizard/WizardStepMatches"
 
+/** Sous 640 px, le titre d'une etape ne se voit que si elle est en cours. */
+const TITRE_ETAPE = "max-sm:hidden max-sm:data-[state=active]:block"
+
 interface RoundWizardStepperProps {
     event: Event
     nextRoundNumber: number
@@ -67,12 +70,16 @@ export function RoundWizardStepper({ event, nextRoundNumber, onFinish, leading }
             {/* Barre d'outils : le bouton retour est aligné sur le fil d'étapes */}
             <div className="flex items-center gap-3 mb-6">
                 {leading}
-                <StepperNav className="flex-1">
+                {/*
+                  * Cinq etapes titrees font 660 px. Sous 640 px chacune se reduit a
+                  * son numero et seule l'etape en cours garde son titre.
+                  */}
+                <StepperNav className="min-w-0 flex-1">
                 <StepperItem step={1} completed={step1Completed}>
                     <StepperTrigger>
                         <StepperIndicator>1</StepperIndicator>
                     </StepperTrigger>
-                    <StepperTitle>Configuration</StepperTitle>
+                    <StepperTitle className={TITRE_ETAPE}>Configuration</StepperTitle>
                     <StepperSeparator />
                 </StepperItem>
 
@@ -80,7 +87,7 @@ export function RoundWizardStepper({ event, nextRoundNumber, onFinish, leading }
                     <StepperTrigger>
                         <StepperIndicator>2</StepperIndicator>
                     </StepperTrigger>
-                    <StepperTitle>Calendrier</StepperTitle>
+                    <StepperTitle className={TITRE_ETAPE}>Calendrier</StepperTitle>
                     <StepperSeparator />
                 </StepperItem>
 
@@ -88,7 +95,7 @@ export function RoundWizardStepper({ event, nextRoundNumber, onFinish, leading }
                     <StepperTrigger>
                         <StepperIndicator>3</StepperIndicator>
                     </StepperTrigger>
-                    <StepperTitle>Inscriptions</StepperTitle>
+                    <StepperTitle className={TITRE_ETAPE}>Inscriptions</StepperTitle>
                     <StepperSeparator />
                 </StepperItem>
 
@@ -96,7 +103,7 @@ export function RoundWizardStepper({ event, nextRoundNumber, onFinish, leading }
                     <StepperTrigger>
                         <StepperIndicator>4</StepperIndicator>
                     </StepperTrigger>
-                    <StepperTitle>Tableaux</StepperTitle>
+                    <StepperTitle className={TITRE_ETAPE}>Tableaux</StepperTitle>
                     <StepperSeparator />
                 </StepperItem>
 
@@ -104,7 +111,7 @@ export function RoundWizardStepper({ event, nextRoundNumber, onFinish, leading }
                     <StepperTrigger>
                         <StepperIndicator>5</StepperIndicator>
                     </StepperTrigger>
-                    <StepperTitle>Matchs</StepperTitle>
+                    <StepperTitle className={TITRE_ETAPE}>Matchs</StepperTitle>
                 </StepperItem>
                 </StepperNav>
             </div>

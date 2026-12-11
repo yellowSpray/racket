@@ -98,7 +98,8 @@ describe('AdminRoundConfig', () => {
         // `size` n'a pas de valeur par defaut dans buttonVariants : sans prop
         // explicite, le bouton se retrouve sans hauteur ni padding.
         setup({ roundId: 'r1' })
-        expect(screen.getByRole('button', { name: 'Retour' })).toHaveClass('h-8')
+        // size-8 depuis le gabarit des actions de page : 32 px de haut, comme h-8
+        expect(screen.getByRole('button', { name: 'Retour' })).toHaveClass('size-8')
     })
 
     it('place le bouton retour sur la barre d\'outils des sections, pas dans le header', () => {
@@ -134,5 +135,17 @@ describe('AdminRoundConfig', () => {
     it('affiche un etat vide si la serie est introuvable', () => {
         setup({ eventId: 'e1', roundId: 'inconnu' })
         expect(screen.getByText(/introuvable/i)).toBeInTheDocument()
+    })
+
+    /*
+     * Sur telephone, la ligne du retour porte aussi les quatre sections ou les
+     * cinq etapes : 508 px pour 375 en edition, 660 en creation. Le retour se
+     * reduit a son pictogramme, gabarit des actions de page, et garde son nom.
+     */
+    it('reduit le retour a son pictogramme sous 640 px sans perdre son nom', () => {
+        setup({ roundId: 'r1' })
+        const bouton = screen.getByRole('button', { name: 'Retour' })
+        expect(bouton).toHaveClass('size-8', 'sm:w-auto')
+        expect(screen.getByText('Retour')).toHaveClass('sr-only', 'sm:not-sr-only')
     })
 })

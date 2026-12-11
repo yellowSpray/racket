@@ -130,4 +130,15 @@ describe('RoundSectionsEditor', () => {
         expect(screen.queryByRole('button', { name: /précédent/i })).not.toBeInTheDocument()
         expect(screen.queryByRole('button', { name: /suivant/i })).not.toBeInTheDocument()
     })
+
+    /*
+     * Les quatre sections font 379 px, plus que les 343 d'un telephone une fois
+     * le retour pose. Elles defilent au doigt dans leur propre bande, sans barre
+     * dessinee, au lieu de pousser la page a 508 px.
+     */
+    it('fait defiler les sections dans leur bande quand la ligne est trop etroite', async () => {
+        await setup(<button>Retour</button>)
+        const sections = screen.getByRole('tablist')
+        expect(sections).toHaveClass('min-w-0', 'overflow-x-auto', 'justify-start')
+    })
 })

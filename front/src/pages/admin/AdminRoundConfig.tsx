@@ -3,6 +3,7 @@ import { useEvent } from "@/contexts/EventContext"
 import { useHeaderSlot } from "@/contexts/HeaderSlotContext"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft01Icon } from "hugeicons-react"
+import { ACTION_DE_PAGE } from "@/lib/actionPage"
 import { RoundWizardStepper } from "@/components/admin/settings/round/RoundWizardStepper"
 import { RoundSectionsEditor } from "@/components/admin/settings/round/RoundSectionsEditor"
 
@@ -43,10 +44,14 @@ export function AdminRoundConfig() {
 
     // Le bouton retour n'est pas dans le header : il est passé aux orchestrateurs
     // pour vivre sur la même ligne que les onglets (édition) ou le fil d'étapes (création).
+    //
+    // Sous 640 px il se reduit a son pictogramme, gabarit des actions de page :
+    // sur sa ligne vivent aussi les quatre sections ou les cinq etapes, qui
+    // poussaient la page a 508 et 660 px pour un ecran de 375.
     const backButton = (
-        <Button variant="outline" size="sm" onClick={goBack}>
+        <Button variant="outline" size="sm" onClick={goBack} title="Retour aux réglages" className={`shrink-0 ${ACTION_DE_PAGE}`}>
             <ArrowLeft01Icon className="h-4 w-4" strokeWidth={2} />
-            Retour
+            <span className="sr-only sm:not-sr-only">Retour</span>
         </Button>
     )
 

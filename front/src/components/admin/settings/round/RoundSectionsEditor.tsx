@@ -133,7 +133,12 @@ export function RoundSectionsEditor({ event, round, onSaved, leading }: RoundSec
                  * (rôles tab/tabpanel, navigation clavier Radix) : les quatre sections
                  * sont des sœurs librement accessibles, pas un chemin hiérarchique.
                  */}
-                <TabsList className="h-auto bg-transparent p-0 gap-1">
+                {/*
+                 * Les quatre sections font 379 px : sur un telephone, une fois le
+                 * retour pose, elles defilent au doigt dans leur propre bande au
+                 * lieu de pousser la page a 508 px. Pas de barre dessinee.
+                 */}
+                <TabsList className="h-auto min-w-0 justify-start overflow-x-auto bg-transparent p-0 gap-1 [scrollbar-width:none]">
                     {SECTIONS.map((section, index) => (
                         <Fragment key={section.value}>
                             {index > 0 && (
