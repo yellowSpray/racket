@@ -20,12 +20,12 @@ describe('ChoixDuModeDeCreation', () => {
         setup('manual')
         expect(screen.getByRole('button', { name: /Auto/ })).toHaveAttribute('aria-pressed', 'false')
         expect(screen.getByRole('button', { name: /Manuel/ })).toHaveAttribute('aria-pressed', 'true')
-        expect(screen.getByRole('button', { name: /Box precedent/ })).toHaveAttribute('aria-pressed', 'false')
+        expect(screen.getByRole('button', { name: /Box précédent/ })).toHaveAttribute('aria-pressed', 'false')
     })
 
     it('ne propose la serie precedente que si elle existe', () => {
         setup('auto', false)
-        expect(screen.queryByRole('button', { name: /Box precedent/ })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /Box précédent/ })).not.toBeInTheDocument()
     })
 
     it('change de mode au clic', () => {

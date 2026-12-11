@@ -13,7 +13,7 @@ interface GroupPlayerRowProps {
 }
 
 /**
- * Ligne d'un joueur dans les colonnes de comparaison du mode « Box precedent ».
+ * Ligne d'un joueur dans les colonnes de comparaison du mode « Box précédent ».
  *
  * Partagée par les trois colonnes statiques pour qu'un même joueur se lise de la
  * même façon partout : c'est le seul moyen fiable de suivre quelqu'un d'une

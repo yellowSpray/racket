@@ -7,7 +7,7 @@ export type ModeDeCreation = "auto" | "manual" | "previous"
 interface ChoixDuModeDeCreationProps {
     mode: ModeDeCreation
     onChange: (mode: ModeDeCreation) => void
-    /** Le mode « Box precedent » n'existe que si la serie en a une. */
+    /** Le mode « Box précédent » n'existe que si la serie en a une. */
     avecSeriePrecedente: boolean
     /** Le bouton de validation du mode choisi, cale a droite. */
     action?: ReactNode
@@ -42,7 +42,7 @@ export function ChoixDuModeDeCreation({ mode, onChange, avecSeriePrecedente, act
             <div className="flex flex-wrap items-center gap-2">
                 {bouton("auto", "Auto", <SparklesIcon className="h-4 w-4" />)}
                 {bouton("manual", "Manuel", <Settings01Icon className="h-4 w-4" />)}
-                {avecSeriePrecedente && bouton("previous", "Box precedent", <Award01Icon className="h-4 w-4" />)}
+                {avecSeriePrecedente && bouton("previous", "Box précédent", <Award01Icon className="h-4 w-4" />)}
             </div>
             {action && <div className="ml-auto">{action}</div>}
         </div>
