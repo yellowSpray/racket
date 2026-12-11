@@ -1,5 +1,6 @@
 import { GroupRoundPreview } from "./GroupRoundPreview"
 import { ActionsDesGroupes } from "./ActionsDesGroupes"
+import { ChoixDuModeDeCreation, type ModeDeCreation } from "./ChoixDuModeDeCreation"
 import { MovementLegend } from "./MovementLegend"
 import type { Event, EventRound } from "@/types/event"
 import { transformGroups, type Group, type GroupPlayer } from "@/types/draw"
@@ -32,7 +33,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
 import { validateGroups } from "@/lib/groupPlayerMove"
 import { sortGroupsByName } from "@/lib/utils"
-import { InformationCircleIcon, SparklesIcon, Settings01Icon, ArrowLeftRightIcon, UserGroupIcon, Award01Icon, Tick02Icon, UserRemove01Icon, UserAdd01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "hugeicons-react"
+import { InformationCircleIcon, ArrowLeftRightIcon, UserGroupIcon, Tick02Icon, UserRemove01Icon, UserAdd01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "hugeicons-react"
 
 interface WizardStepGroupsProps {
     event: Event
@@ -46,7 +47,7 @@ interface WizardStepGroupsProps {
     onPrevious?: () => void
 }
 
-type CreationMode = "auto" | "manual" | "previous"
+type CreationMode = ModeDeCreation
 
 /** Static column showing groups with uniform row heights */
 function StaticGroupColumn({ title, titleExtra, groups, maxRows, renderPlayer, sortPlayers }: {
@@ -531,72 +532,51 @@ export function WizardStepGroups({ event, round, groups, eventPlayerIds, onGroup
             {!hasGroups ? (
                 /* Mode creation de groupes */
                 <div className="flex flex-col gap-4 flex-1 min-h-0">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <Button
-                                type="button"
-                                variant={mode === "auto" ? "default" : "outline"}
-                                size="sm"
-                                onClick={() => { setMode("auto"); setProposedLocalGroups(null) }}
-                            >
-                                <SparklesIcon className="h-4 w-4" />
-                                Auto
-                            </Button>
-                            <Button
-                                type="button"
-                                variant={mode === "manual" ? "default" : "outline"}
-                                size="sm"
-                                onClick={() => { setMode("manual"); setProposedLocalGroups(null) }}
-                            >
-                                <Settings01Icon className="h-4 w-4" />
-                                Manuel
-                            </Button>
-                            {previousRound && (
-                                <Button
-                                    type="button"
-                                    variant={mode === "previous" ? "default" : "outline"}
-                                    size="sm"
-                                    onClick={() => setMode("previous")}
-                                >
-                                    <Award01Icon className="h-4 w-4" />
-                                    Box precedent
-                                </Button>
-                            )}
-                        </div>
-                        {mode === "manual" && (
-                            <Button
-                                type="button"
-                                size="sm"
-                                onClick={handleCreateEmpty}
-                                disabled={isLoading}
-                            >
-                                <Tick02Icon className="h-5 w-5" />
-                                Valider
-                            </Button>
-                        )}
-                        {mode === "auto" && (
-                            <Button
-                                type="button"
-                                size="sm"
-                                onClick={handleGenerateAuto}
-                                disabled={isLoading || !selectedDistribution || totalPlayers === 0}
-                            >
-                                <Tick02Icon className="h-5 w-5" />
-                                Valider
-                            </Button>
-                        )}
-                        {mode === "previous" && proposedLocalGroups && proposedLocalGroups.length > 0 && (
-                            <Button
-                                type="button"
-                                size="sm"
-                                onClick={handleApplyFromPrevious}
-                                disabled={isLoading}
-                            >
-                                <Tick02Icon className="h-5 w-5" />
-                                Valider
-                            </Button>
-                        )}
-                    </div>
+                    <ChoixDuModeDeCreation
+                        mode={mode}
+                        onChange={(m) => {
+                            setMode(m)
+                            if (m !== "previous") setProposedLocalGroups(null)
+                        }}
+                        avecSeriePrecedente={!!previousRound}
+                        action={
+                            <>
+                                {mode === "manual" && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={handleCreateEmpty}
+                                        disabled={isLoading}
+                                    >
+                                        <Tick02Icon className="h-5 w-5" />
+                                        Valider
+                                    </Button>
+                                )}
+                                {mode === "auto" && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={handleGenerateAuto}
+                                        disabled={isLoading || !selectedDistribution || totalPlayers === 0}
+                                    >
+                                        <Tick02Icon className="h-5 w-5" />
+                                        Valider
+                                    </Button>
+                                )}
+                                {mode === "previous" && proposedLocalGroups && proposedLocalGroups.length > 0 && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={handleApplyFromPrevious}
+                                        disabled={isLoading}
+                                    >
+                                        <Tick02Icon className="h-5 w-5" />
+                                        Valider
+                                    </Button>
+                                )}
+                            </>
+                        }
+                    />
 
                     {mode === "auto" && (
                         <Alert variant={allDistributions.length === 0 || totalPlayers === 0 ? "destructive" : "default"}>
