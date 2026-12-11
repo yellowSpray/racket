@@ -128,6 +128,27 @@ describe('EventDefaultsCard', () => {
    * et les montants sortaient de la carte. Sous 28rem de carte, tout
    * s'empile.
    */
+  /*
+   * Les phrases d'aide portaient une opacite de 60 % sur le gris secondaire :
+   * 2.4 pour 1 mesure sur le fond de la carte, sous le minimum de 4.5. Elles
+   * reprennent le gris plein, et les libelles passent en noir pour rester
+   * distincts de leur aide.
+   */
+  describe('le contraste des phrases d aide', () => {
+    it('ne pose aucune opacite sur le gris secondaire', () => {
+      const { container } = render(<EventDefaultsCard {...defaultProps} />)
+      expect(container.querySelector('[class*="text-muted-foreground/"]')).toBeNull()
+    })
+
+    it('ecrit les libelles en noir et leur aide en gris', () => {
+      render(<EventDefaultsCard {...defaultProps} />)
+      expect(screen.getByText('Ouvert aux visiteurs', { selector: 'label' })).toHaveClass('text-foreground')
+      expect(screen.getByText('Permet aux joueurs externes de découvrir vos événements')).toHaveClass('text-muted-foreground')
+      expect(screen.getByText(/Calendrier par période/, { selector: 'label' })).toHaveClass('text-foreground')
+      expect(screen.getByText("(l'admin définit une date de début et de fin)")).toHaveClass('text-muted-foreground')
+    })
+  })
+
   describe('a toutes les largeurs', () => {
     it('fait de la carte un conteneur nomme', () => {
       const { container } = render(<EventDefaultsCard {...defaultProps} />)

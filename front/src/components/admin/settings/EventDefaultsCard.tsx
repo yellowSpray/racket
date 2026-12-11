@@ -239,7 +239,7 @@ export function EventDefaultsCard({
                     </div>
                     <div className="flex flex-col gap-3">
                         <div className="flex items-center justify-between gap-3">
-                            <Label htmlFor="calendar_by_days" className="text-xs text-muted-foreground">Calendrier par jour sélectionné <span className="text-muted-foreground/60">(l'admin choisit les dates une par une)</span></Label>
+                            <Label htmlFor="calendar_by_days" className="text-xs text-foreground">Calendrier par jour sélectionné <span className="text-muted-foreground">(l'admin choisit les dates une par une)</span></Label>
                             <Switch
                                 id="calendar_by_days"
                                 checked={calendarMode === 'days'}
@@ -248,7 +248,7 @@ export function EventDefaultsCard({
                             />
                         </div>
                         <div className="flex items-center justify-between gap-3">
-                            <Label htmlFor="calendar_by_period" className="text-xs text-muted-foreground">Calendrier par période <span className="text-muted-foreground/60">(l'admin définit une date de début et de fin)</span></Label>
+                            <Label htmlFor="calendar_by_period" className="text-xs text-foreground">Calendrier par période <span className="text-muted-foreground">(l'admin définit une date de début et de fin)</span></Label>
                             <Switch
                                 id="calendar_by_period"
                                 checked={calendarMode === 'period'}
@@ -260,8 +260,8 @@ export function EventDefaultsCard({
                     <div className="flex flex-col gap-3">
                         <div className="flex items-center justify-between gap-3">
                             <div>
-                                <Label htmlFor="open-to-visitors" className="text-xs text-muted-foreground">Ouvert aux visiteurs</Label>
-                                <p className="text-xs text-muted-foreground/60 mt-0.5">Permet aux joueurs externes de découvrir vos événements</p>
+                                <Label htmlFor="open-to-visitors" className="text-xs text-foreground">Ouvert aux visiteurs</Label>
+                                <p className="text-xs text-muted-foreground mt-0.5">Permet aux joueurs externes de découvrir vos événements</p>
                             </div>
                             <Switch
                                 id="open-to-visitors"
@@ -272,8 +272,8 @@ export function EventDefaultsCard({
                         </div>
                         <div className="flex items-center justify-between gap-3">
                             <div>
-                                <Label htmlFor="auto-renew-players" className="text-xs text-muted-foreground">Renouvellement automatique des joueurs</Label>
-                                <p className="text-xs text-muted-foreground/60 mt-0.5">Les joueurs sont automatiquement inscrits au prochain événement</p>
+                                <Label htmlFor="auto-renew-players" className="text-xs text-foreground">Renouvellement automatique des joueurs</Label>
+                                <p className="text-xs text-muted-foreground mt-0.5">Les joueurs sont automatiquement inscrits au prochain événement</p>
                             </div>
                             <Switch
                                 id="auto-renew-players"
