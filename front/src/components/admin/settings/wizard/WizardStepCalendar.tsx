@@ -155,8 +155,14 @@ export function WizardStepCalendar({ event, round, configData, onSave, onPreviou
 
     return (
         <form onSubmit={handleSubmit}>
-            <div className="grid gap-6 pt-2 pb-4">
-                <div className="grid grid-cols-2 gap-6">
+            {/*
+              * Sous 32rem, le calendrier puis les jours choisis et la date
+              * limite s'empilent, meme regle que le calendrier d'une serie.
+              * Dans le dialogue, sur telephone, le calendrier recevait la
+              * moitie de 295 px et les jours de la semaine se chevauchaient.
+              */}
+            <div data-calendrier className="@container/calendrier grid gap-6 pt-2 pb-4">
+                <div className="grid grid-cols-1 gap-6 @min-[32rem]/calendrier:grid-cols-2">
                     {/* Gauche : Calendrier */}
                     <div className="grid gap-2">
                         <Label>
