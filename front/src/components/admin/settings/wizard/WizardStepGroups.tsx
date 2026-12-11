@@ -1,4 +1,5 @@
 import { GroupRoundPreview } from "./GroupRoundPreview"
+import { ActionsDesGroupes } from "./ActionsDesGroupes"
 import { MovementLegend } from "./MovementLegend"
 import type { Event, EventRound } from "@/types/event"
 import { transformGroups, type Group, type GroupPlayer } from "@/types/draw"
@@ -31,7 +32,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
 import { validateGroups } from "@/lib/groupPlayerMove"
 import { sortGroupsByName } from "@/lib/utils"
-import { InformationCircleIcon, SparklesIcon, Settings01Icon, ArrowLeftRightIcon, Delete02Icon, UserGroupIcon, Award01Icon, Tick02Icon, UserRemove01Icon, UserAdd01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "hugeicons-react"
+import { InformationCircleIcon, SparklesIcon, Settings01Icon, ArrowLeftRightIcon, UserGroupIcon, Award01Icon, Tick02Icon, UserRemove01Icon, UserAdd01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "hugeicons-react"
 
 interface WizardStepGroupsProps {
     event: Event
@@ -846,30 +847,12 @@ export function WizardStepGroups({ event, round, groups, eventPlayerIds, onGroup
             ) : (
                 /* Aperçu round-robin avec dates */
                 <div className="flex flex-col gap-4 flex-1 min-h-0">
-                    <div className="flex items-center justify-between">
-                        <p className="text-sm text-muted-foreground">
-                            {groups.length} groupe{groups.length > 1 ? "s" : ""} créé{groups.length > 1 ? "s" : ""}
-                        </p>
-                        <div className="flex gap-2">
-                            <Button
-                                variant="outline"
-                                size="lg"
-                                onClick={() => setManagementMode(true)}
-                            >
-                                <ArrowLeftRightIcon className="h-4 w-4" />
-                                Gérer les groupes
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="lg"
-                                onClick={handleDeleteGroups}
-                                disabled={isLoading}
-                            >
-                                <Delete02Icon className="h-4 w-4" />
-                                Supprimer
-                            </Button>
-                        </div>
-                    </div>
+                    <ActionsDesGroupes
+                        nombre={groups.length}
+                        onGerer={() => setManagementMode(true)}
+                        onSupprimer={handleDeleteGroups}
+                        desactive={isLoading}
+                    />
 
                     {playerMovements && previousRound && (
                         <MovementLegend previousRoundNumber={previousRound.round_number} movements={playerMovements} />
