@@ -83,7 +83,7 @@ export function UserStatsCard({ stats, serie, resultats, className = "" }: UserS
 function Chiffre({ valeur, nom, pastille }: { valeur: number | string; nom: string; pastille?: string }) {
     return (
         <div>
-            <span className="block text-[22px] leading-tight font-extrabold tabular-nums">{valeur}</span>
+            <span className="block whitespace-nowrap text-[22px] leading-tight font-extrabold tabular-nums">{valeur}</span>
             <span className="mt-0.5 flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
                 {pastille && <span aria-hidden className={`size-2 rounded-[2px] ${pastille}`} />}
                 {nom}

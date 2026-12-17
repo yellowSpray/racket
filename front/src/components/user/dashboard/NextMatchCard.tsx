@@ -77,7 +77,7 @@ function Joueur({ initiales, nom, avatar, moi }: { initiales: string; nom: strin
                 <AvatarImage src={avatar ?? undefined} alt={nom} />
                 <AvatarFallback className="bg-muted text-base font-bold text-foreground">{initiales}</AvatarFallback>
             </Avatar>
-            <span className="text-sm font-semibold leading-tight [overflow-wrap:anywhere]">{nom}</span>
+            <span className="text-sm font-semibold leading-tight break-words">{nom}</span>
         </div>
     )
 }

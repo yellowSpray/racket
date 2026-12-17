@@ -61,6 +61,22 @@ describe('ScoreInputCard', () => {
         expect(screen.getByRole('combobox').className).toContain('h-9')
     })
 
+    /*
+     * Le score porte la couleur du resultat, comme dans le tableau du box : le
+     * mot Victoire ou Defaite ne se lit plus qu'au lecteur d'ecran. Le badge
+     * prenait 70 px et cassait les noms au milieu du mot a 320.
+     */
+    it('dit le resultat par la couleur du score, le mot reste lu', () => {
+        render(<ScoreInputCard upcoming={aVenir} played={joues} myId="p1" />)
+        const victoire = screen.getByText('3-1').closest('[data-resultat]')!
+        expect(victoire).toHaveAttribute('data-resultat', 'victoire')
+        expect(victoire.className).toContain('bg-[#CDEFDD]')
+        expect(screen.getByText('Victoire').className).toContain('sr-only')
+        const defaite = screen.getByText('1-3').closest('[data-resultat]')!
+        expect(defaite).toHaveAttribute('data-resultat', 'defaite')
+        expect(screen.getByText('Défaite').className).toContain('sr-only')
+    })
+
     it('garde son etat vide', () => {
         const { container } = render(<ScoreInputCard upcoming={[]} played={[]} myId="p1" />)
         expect(container.querySelector('[data-etat-vide]')).toHaveTextContent('Aucun match programmé')

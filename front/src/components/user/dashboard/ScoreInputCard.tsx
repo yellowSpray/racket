@@ -178,7 +178,7 @@ function MatchRow({ match, myId, editMode, pendingScore, onScoreChange }: {
                 </span>
             </span>
             <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{opponent}</p>
+                <p className="text-sm font-semibold leading-snug break-words">{opponent}</p>
                 {match.court_number && (
                     <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                         <Location01Icon size={12} aria-hidden />
@@ -211,16 +211,28 @@ function MatchRow({ match, myId, editMode, pendingScore, onScoreChange }: {
                 ) : match.score?.includes("ABS") ? (
                     <Badge variant="pending">Forfait</Badge>
                 ) : (
-                    <>
-                        {score && (
-                            <span className="text-sm xl:text-base font-mono font-medium">{score}</span>
-                        )}
-                        {result ? (
-                            <Badge variant={result.variant}>{result.label}</Badge>
-                        ) : (
-                            <Badge variant="inactive" className="text-xs">en attente</Badge>
-                        )}
-                    </>
+                    /*
+                     * Le score porte la couleur du resultat, comme dans le
+                     * tableau du box : fond vert clair pour une victoire,
+                     * neutre pour une defaite. Le mot ne se lit plus qu'au
+                     * lecteur d'ecran : le badge prenait 70 px et cassait les
+                     * noms au milieu du mot a 320.
+                     */
+                    score && result ? (
+                        <span
+                            data-resultat={result.variant === "active" ? "victoire" : "defaite"}
+                            className={`inline-flex h-7 items-center rounded-md px-2 font-mono text-sm font-semibold ${
+                                result.variant === "active" ? "bg-[#CDEFDD] shadow-[inset_0_0_0_1px_#A9DFC3]" : "bg-muted"
+                            }`}
+                        >
+                            {score}
+                            <span className="sr-only">{result.label}</span>
+                        </span>
+                    ) : result ? (
+                        <Badge variant={result.variant}>{result.label}</Badge>
+                    ) : (
+                        <Badge variant="inactive" className="text-xs">en attente</Badge>
+                    )
                 )}
             </div>
         </div>
