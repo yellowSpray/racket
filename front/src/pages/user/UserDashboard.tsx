@@ -13,6 +13,7 @@ import { MyDrawCard } from "@/components/user/dashboard/MyDrawCard"
 import { EloCard } from "@/components/user/dashboard/EloCard"
 import { EventInfoCard } from "@/components/user/dashboard/EventInfoCard"
 import type { Match } from "@/types/match"
+import { resultatsDuJoueur } from "@/lib/resultatsDuJoueur"
 
 export function UserDashboard() {
     const { profile } = useAuth()
@@ -75,6 +76,11 @@ export function UserDashboard() {
         }
     }, [played, myMatches.length, profile?.id])
 
+    const resultats = useMemo(
+        () => (profile?.id ? resultatsDuJoueur(myMatches, profile.id) : []),
+        [myMatches, profile?.id]
+    )
+
     const nextMatch = upcoming[0] ?? null
 
     const myGroup = useMemo(() => {
@@ -98,6 +104,8 @@ export function UserDashboard() {
                 <UserStatsCard
                     className="col-start-21 col-span-6 row-start-1 row-span-4"
                     stats={stats}
+                    serie={currentRound?.round_number ?? null}
+                    resultats={resultats}
                 />
                 <EloCard
                     className="col-start-27 col-span-2 row-start-1 row-span-4"
