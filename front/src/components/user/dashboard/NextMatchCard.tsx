@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { EtatVide } from "@/components/user/dashboard/EtatVide"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
@@ -38,12 +39,9 @@ export function NextMatchCard({ nextMatch, myId, totalMatches, className, myAvat
                 {nextMatch ? (
                     <NextMatchDetail match={nextMatch} myId={myId} myAvatarUrl={myAvatarUrl} myName={myName} />
                 ) : (
-                    <div className="flex flex-col items-center justify-center py-8 text-gray-400">
-                        <Clock01Icon size={28} className="mb-3" />
-                        <p className="text-sm text-center">
-                            {totalMatches === 0 ? "Aucun match prévu" : "Tous les matchs sont joués"}
-                        </p>
-                    </div>
+                    <EtatVide icone={Clock01Icon}>
+                        {totalMatches === 0 ? "Aucun match prévu" : "Tous les matchs sont joués"}
+                    </EtatVide>
                 )}
             </CardContent>
         </Card>

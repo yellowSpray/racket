@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { EtatVide } from "@/components/user/dashboard/EtatVide"
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
 import { ChartIncreaseIcon, StarIcon, Shield01Icon, ChampionIcon, ArrowUp01Icon, ArrowDown01Icon } from "hugeicons-react"
 import type { FC } from "react"
@@ -168,10 +169,7 @@ export function EvolutionCard({ profileId, preview = false, className }: Evoluti
                 {loading ? (
                     <p className="text-xs text-muted-foreground">Chargement...</p>
                 ) : displayHistory.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center w-full gap-2 text-gray-400">
-                        <ChartIncreaseIcon size={28} />
-                        <p className="text-xs text-center">Aucune série jouée pour l'instant</p>
-                    </div>
+                    <EtatVide icone={ChartIncreaseIcon}>Aucune série jouée pour l'instant</EtatVide>
                 ) : (
                     <div className="relative w-full">
                         {showLeft && (

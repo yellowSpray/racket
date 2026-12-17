@@ -1,5 +1,6 @@
 import React, { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { EtatVide } from "@/components/user/dashboard/EtatVide"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -89,10 +90,7 @@ export function ScoreInputCard({ upcoming, played, myId, className, onSubmitScor
             </CardHeader>
             <CardContent className="flex-1 min-h-0">
                 {total === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-8 text-gray-400">
-                        <TaskEdit01Icon size={28} className="mb-3" />
-                        <p className="text-sm text-center">Aucun match programmé</p>
-                    </div>
+                    <EtatVide icone={TaskEdit01Icon}>Aucun match programmé</EtatVide>
                 ) : (
                     <ScrollArea className="h-full rounded-lg bg-muted/50" type="auto">
                         <div className="flex flex-col p-3">

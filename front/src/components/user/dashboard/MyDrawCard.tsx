@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { EtatVide } from "@/components/user/dashboard/EtatVide"
 import { LayoutTable02Icon } from "hugeicons-react"
 import { DrawTable } from "@/components/admin/draws/DrawTable"
 import type { Group } from "@/types/draw"
@@ -38,10 +39,7 @@ export function MyDrawCard({ myGroup, matches, scoringRules, className }: MyDraw
                         scoringRules={scoringRules}
                     />
                 ) : (
-                    <div className="flex flex-col items-center justify-center py-8 text-gray-400">
-                        <LayoutTable02Icon size={32} className="mb-3" />
-                        <p className="text-sm text-center">Vous n'êtes dans aucun tableau</p>
-                    </div>
+                    <EtatVide icone={LayoutTable02Icon}>Vous n'êtes dans aucun tableau</EtatVide>
                 )}
             </CardContent>
         </Card>
