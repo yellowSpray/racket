@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EtatVide } from "@/components/user/dashboard/EtatVide"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { TaskEdit01Icon, Location01Icon, PencilEdit01Icon, Tick02Icon, Cancel01Icon } from "hugeicons-react"
 import { getOpponentName, getMatchResult, getMyScore } from "@/lib/matchUtils"
 import type { Match } from "@/types/match"
@@ -72,15 +71,15 @@ export function ScoreInputCard({ upcoming, played, myId, className, onSubmitScor
                         {onSubmitScore && (
                             editMode ? (
                                 <div className="flex items-center gap-1">
-                                    <Button variant="icon" size="icon" onClick={handleCancel} disabled={saving}>
+                                    <Button variant="icon" size="icon" onClick={handleCancel} disabled={saving} aria-label="Annuler la saisie" title="Annuler la saisie">
                                         <Cancel01Icon />
                                     </Button>
-                                    <Button size="icon" onClick={handleSave} disabled={saving || pendingScores.size === 0}>
+                                    <Button size="icon" onClick={handleSave} disabled={saving || pendingScores.size === 0} aria-label="Enregistrer les scores" title="Enregistrer les scores">
                                         <Tick02Icon />
                                     </Button>
                                 </div>
                             ) : (
-                                <Button variant="icon" size="icon" onClick={() => setEditMode(true)}>
+                                <Button variant="icon" size="icon" onClick={() => setEditMode(true)} aria-label="Saisir un score" title="Saisir un score">
                                     <PencilEdit01Icon />
                                 </Button>
                             )
@@ -88,28 +87,33 @@ export function ScoreInputCard({ upcoming, played, myId, className, onSubmitScor
                     </div>
                 </CardTitle>
             </CardHeader>
-            <CardContent className="flex-1 min-h-0">
+            {/*
+              * LA LISTE PREND SA HAUTEUR, elle ne defile plus dans sa boite.
+              * Une serie compte cinq matchs : sur telephone, c'est l'ecran du
+              * carrousel qui defile, et une seconde zone de defilement dans
+              * la premiere se manipulait mal au doigt. Lisible sur telephone
+              * depuis le 18 decembre ; la saisie, elle, n'a pas change.
+              */}
+            <CardContent className="flex flex-1 flex-col">
                 {total === 0 ? (
                     <EtatVide icone={TaskEdit01Icon}>Aucun match programmé</EtatVide>
                 ) : (
-                    <ScrollArea className="h-full rounded-lg bg-muted/50" type="auto">
-                        <div className="flex flex-col p-3">
-                            {allMatches.map((match, index) => (
-                                <React.Fragment key={match.id}>
-                                    <MatchRow
-                                        match={match}
-                                        myId={myId}
-                                        editMode={editMode}
-                                        pendingScore={pendingScores.get(match.id)}
-                                        onScoreChange={handleScoreChange}
-                                    />
-                                    {index < allMatches.length - 1 && (
-                                        <span className="block h-px bg-border mx-2" />
-                                    )}
-                                </React.Fragment>
-                            ))}
-                        </div>
-                    </ScrollArea>
+                    <div className="flex flex-col">
+                        {allMatches.map((match, index) => (
+                            <React.Fragment key={match.id}>
+                                <MatchRow
+                                    match={match}
+                                    myId={myId}
+                                    editMode={editMode}
+                                    pendingScore={pendingScores.get(match.id)}
+                                    onScoreChange={handleScoreChange}
+                                />
+                                {index < allMatches.length - 1 && (
+                                    <span className="block h-px bg-border" />
+                                )}
+                            </React.Fragment>
+                        ))}
+                    </div>
                 )}
             </CardContent>
         </Card>
@@ -158,39 +162,37 @@ function MatchRow({ match, myId, editMode, pendingScore, onScoreChange }: {
     const isValidated = !!match.winner_id
     const hasPending = match.pending_score_p1 || match.pending_score_p2
 
+    /*
+     * L'adversaire en entier, sur deux lignes s'il le faut : il etait coupe a
+     * « vs Nicolas Debussc… ». Le box disparait de la ligne, il est le meme
+     * pour tous les matchs de la liste. Le jour en 18 px, il etait en 14.
+     */
     return (
-        <div className="flex items-center py-2 xl:py-3">
-            <span className="shrink-0 w-12 xl:w-14 text-center flex flex-col leading-tight">
-                <span className="text-sm xl:text-base font-bold text-foreground">
+        <div className="flex min-h-16 items-center gap-3 py-2.5">
+            <span className="flex w-10 shrink-0 flex-col text-center leading-tight">
+                <span className="text-lg font-bold text-foreground tabular-nums">
                     {new Date(match.match_date).getDate()}
                 </span>
-                <span className="text-[10px] xl:text-xs text-muted-foreground uppercase">
+                <span className="text-xs text-muted-foreground">
                     {new Date(match.match_date).toLocaleDateString("fr-FR", { month: "short" })}
                 </span>
             </span>
-            <div className="w-px mr-4 h-6 xl:h-8 bg-border shrink-0" />
-            <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">vs {opponent}</p>
-                <div className="flex items-center gap-2 mt-0.5">
-                    {match.group?.group_name && (
-                        <Badge variant="default" className="text-[8px] xl:text-xs px-1.5 py-0">
-                            {match.group.group_name}
-                        </Badge>
-                    )}
-                    {match.court_number && (
-                        <span className="text-[11px] xl:text-xs text-muted-foreground flex items-center gap-0.5">
-                            <Location01Icon size={11} />
-                            {match.court_number}
-                        </span>
-                    )}
-                </div>
+            <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{opponent}</p>
+                {match.court_number && (
+                    <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                        <Location01Icon size={12} aria-hidden />
+                        {match.court_number}
+                    </span>
+                )}
             </div>
             <div className="flex items-center gap-2 shrink-0">
                 {editMode && !isValidated ? (
                     <select
                         value={pendingScore ?? ""}
                         onChange={e => onScoreChange?.(match.id, e.target.value)}
-                        className="text-xs xl:text-sm border rounded-md px-2 py-1 bg-background"
+                        aria-label={`Score contre ${opponent}`}
+                        className="h-9 rounded-md border bg-background px-2 text-sm"
                     >
                         <option value="">-</option>
                         {SCORE_OPTIONS.map(opt => (
