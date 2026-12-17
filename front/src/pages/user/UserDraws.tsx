@@ -1,66 +1,46 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useEvent } from "@/contexts/EventContext"
+import { useHeaderSlot } from "@/contexts/HeaderSlotContext"
 import { useGroups } from "@/hooks/useGroups"
 import { useMatches } from "@/hooks/useMatches"
-import { useClubConfig } from "@/hooks/useClubConfig"
 import { useEffectiveRules } from "@/hooks/useEffectiveRules"
-import type { EventRound } from "@/types/event"
 import { DrawTable } from "@/components/admin/draws/DrawTable"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { BLOC_DEFILANT } from "@/lib/scrollArea"
 
-function resolveRound(rounds: EventRound[] | undefined): EventRound | null {
-    if (!rounds || rounds.length === 0) return null
-    return rounds.find(r => r.status === "active") ?? rounds[rounds.length - 1]
-}
-
+/**
+ * Les tableaux, cote joueur.
+ *
+ * L'EVENEMENT ET LA SERIE VIENNENT DU FIL D'ARIANE, comme cote admin. La page
+ * portait son propre selecteur d'evenement sur la ligne du titre, qui
+ * choisissait seul la serie active de l'evenement : changer de serie dans le
+ * fil ne changeait rien aux tableaux. Retire le 17 decembre, a la demande de
+ * Tim, et la page lit desormais `currentEvent` et `currentRound`.
+ *
+ * Le titre est celui de l'entree de menu, Tableaux. Il disait le nom du club,
+ * que le premier segment du fil affiche deja quelques pixels plus haut : la
+ * page n'interroge donc plus la configuration du club.
+ */
 export function UserDraws() {
     const { profile } = useAuth()
     const { currentEvent, currentRound, events } = useEvent()
     const { groups, fetchGroupsByRound, loading: groupsLoading } = useGroups()
     const { matches, fetchMatchesByRound, loading: matchesLoading } = useMatches()
-    const { clubConfig, fetchClubConfig } = useClubConfig()
-    const clubName = clubConfig?.club_name
 
-    const defaultEventId = useMemo(() => {
-        const eventWithActiveRound = events.find(e => e.event_rounds?.some(r => r.status === "active"))
-        return eventWithActiveRound?.id ?? currentEvent?.id ?? ""
-    }, [events, currentEvent])
-
-    const [selectedEventId, setSelectedEventId] = useState<string>("")
+    // Le bareme suit l'evenement affiche, et retombe sur le club a defaut.
+    const { scoring } = useEffectiveRules(currentEvent?.id ?? null, profile?.club_id ?? null)
 
     useEffect(() => {
-        if (defaultEventId && !selectedEventId) {
-            setSelectedEventId(defaultEventId)
+        if (currentRound?.id) {
+            fetchGroupsByRound(currentRound.id)
+            fetchMatchesByRound(currentRound.id)
         }
-    }, [defaultEventId, selectedEventId])
+    }, [currentRound?.id, fetchGroupsByRound, fetchMatchesByRound])
 
-    const selectedEvent = useMemo(
-        () => events.find(e => e.id === selectedEventId) ?? currentEvent,
-        [events, selectedEventId, currentEvent]
+    const titre = useHeaderSlot(
+        <h3 className="text-lg font-semibold">Tableaux</h3>
     )
-
-    const selectedRound = useMemo(
-        () => resolveRound(selectedEvent?.event_rounds) ?? currentRound,
-        [selectedEvent, currentRound]
-    )
-
-    // L'utilisateur choisit son evenement ici : le bareme doit suivre ce choix
-    // et non rester celui du club.
-    const { scoring } = useEffectiveRules(selectedEvent?.id ?? null, profile?.club_id ?? null)
-
-    useEffect(() => {
-        if (profile?.club_id) fetchClubConfig(profile.club_id)
-    }, [profile?.club_id, fetchClubConfig])
-
-    useEffect(() => {
-        if (selectedRound?.id) {
-            fetchGroupsByRound(selectedRound.id)
-            fetchMatchesByRound(selectedRound.id)
-        }
-    }, [selectedRound?.id, fetchGroupsByRound, fetchMatchesByRound])
 
     const matchesByGroup = useMemo(() => {
         const map = new Map<string, typeof matches>()
@@ -80,34 +60,10 @@ export function UserDraws() {
 
     const loading = groupsLoading || matchesLoading
 
-    const header = (
-        <div className="flex flex-wrap items-center gap-3 mb-6">
-            {clubName && <h3 className="text-lg font-semibold shrink-0">{clubName}</h3>}
-            <Select value={selectedEventId} onValueChange={setSelectedEventId}>
-                <SelectTrigger className="w-auto min-w-48 max-w-72">
-                    <SelectValue placeholder="Choisir un événement" />
-                </SelectTrigger>
-                <SelectContent>
-                    {events.map(event => {
-                        const round = resolveRound(event.event_rounds)
-                        return (
-                            <SelectItem key={event.id} value={event.id}>
-                                {event.event_name}
-                                {round?.status === "active" && (
-                                    <span className="ml-2 text-xs text-green-600 font-medium">En cours</span>
-                                )}
-                            </SelectItem>
-                        )
-                    })}
-                </SelectContent>
-            </Select>
-        </div>
-    )
-
     if (loading) {
         return (
             <div className="flex flex-col h-full min-h-0">
-                {header}
+                {titre}
                 <p className="text-gray-500">Chargement...</p>
             </div>
         )
@@ -116,9 +72,9 @@ export function UserDraws() {
     if (groups.length === 0) {
         return (
             <div className="flex flex-col h-full min-h-0">
-                {header}
+                {titre}
                 <p className="text-gray-500">
-                    {selectedEvent ? "Aucun groupe pour cet événement" : "Aucun événement sélectionné"}
+                    {currentRound ? "Aucun groupe pour cette série" : "Aucune série sélectionnée"}
                 </p>
             </div>
         )
@@ -126,7 +82,7 @@ export function UserDraws() {
 
     return (
         <div className="flex flex-col h-full min-h-0">
-            {header}
+            {titre}
             {/*
               * Le `!block` : ScrollArea enveloppe ses enfants dans un div en
               * `display: table`, qui se dimensionne sur son contenu. La grille
