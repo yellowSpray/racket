@@ -70,6 +70,11 @@ vi.mock('@/hooks/useVisitorRequests', () => ({
     }),
 }))
 
+const inscription = { isRegistered: false }
+vi.mock('@/hooks/useEventRegistration', () => ({
+    useEventRegistration: () => ({ isRegistered: inscription.isRegistered, loading: false, register: vi.fn(), unregister: vi.fn() }),
+}))
+
 vi.mock('@/components/user/VisitorRequestDialog', () => ({
     VisitorRequestDialog: ({ open, onOpenChange: _onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) =>
         open ? <div data-testid="visitor-request-dialog">Dialog</div> : null,
@@ -93,6 +98,18 @@ describe('UserDiscover', () => {
         mockEvents = [baseEvent]
         mockFetchDiscoverableEvents.mockClear()
         mockCreateRequest.mockClear()
+    })
+
+    /*
+     * Depuis le 18 decembre, la dalle Mon evenement a quitte l'accueil : Decouvrir
+     * est le seul endroit ou un joueur peut se desinscrire. Ce test le garde.
+     */
+    it('garde la dalle Mon evenement et son bouton Se desinscrire', () => {
+        inscription.isRegistered = true
+        render(<UserDiscover />)
+        expect(screen.getByText('Mon événement')).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Se désinscrire' })).toBeInTheDocument()
+        inscription.isRegistered = false
     })
 
     it('renders the page title "Decouvrir"', () => {
