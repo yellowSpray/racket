@@ -1,4 +1,5 @@
 import { DrawSkeleton } from "@/components/shared/skeletons/DrawSkeleton"
+import { TitreDeSerie } from "@/components/shared/TitreDeSerie"
 import { useEvent } from "@/contexts/EventContext"
 import { useAuth } from "@/contexts/AuthContext"
 import { useGroups } from "@/hooks/useGroups"
@@ -126,7 +127,8 @@ export function AdminDraws () {
      */
     const headerPortal = useHeaderSlot(
         <>
-            <h3 className="text-lg font-semibold">Tableaux</h3>
+            {/* L'evenement et la serie du fil d'Ariane, plus « Tableaux ». */}
+            <TitreDeSerie />
 
             <ActionsDesTableaux
                 displayMode={displayMode}

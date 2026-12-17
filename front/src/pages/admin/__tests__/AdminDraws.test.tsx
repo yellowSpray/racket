@@ -68,6 +68,12 @@ vi.mock('@/components/admin/draws/PlayerInfoDialog', () => ({ PlayerInfoDialog: 
 vi.mock('@/components/admin/draws/EmbedDrawsDialog', () => ({ EmbedDrawsDialog: () => null }))
 
 describe('AdminDraws', () => {
+    // Demande de Tim le 17 decembre : l'evenement et la serie, plus « Tableaux ».
+    it('s\'intitule par l\'evenement et la serie du fil d\'Ariane', () => {
+        render(<AdminDraws />)
+        expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Mixed - Série 1')
+    })
+
     beforeEach(() => {
         drawTableProps.mockClear()
         recherche.valeur = ''

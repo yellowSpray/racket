@@ -86,6 +86,7 @@ describe('UserDraws', () => {
         fil.serie = r3
         rerender(<UserDraws />)
         expect(fetchGroupsByRound).toHaveBeenLastCalledWith('r3')
+        expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Mixed - Série 3')
     })
 
     it('applique le bareme de l\'evenement du fil d\'Ariane', () => {
@@ -94,13 +95,13 @@ describe('UserDraws', () => {
     })
 
     /*
-     * Le titre est celui de l'entree de menu, comme cote admin. Le nom du club
-     * est deja dans le premier segment du fil d'Ariane, quelques pixels plus
-     * haut, et la page n'interroge plus la configuration du club pour lui.
+     * Le titre dit l'evenement et la serie du fil d'Ariane, comme cote admin.
+     * Le nom du club n'est plus le titre : le premier segment du fil le porte,
+     * et la page n'interroge plus la configuration du club pour lui.
      */
-    it('s\'intitule Tableaux et ne redit pas le nom du club', () => {
+    it('s\'intitule par l\'evenement et la serie, sans le nom du club', () => {
         render(<UserDraws />)
-        expect(screen.getByRole('heading', { name: 'Tableaux' })).toBeInTheDocument()
+        expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Mixed - Série 2')
         expect(screen.queryByText('Castle Club')).not.toBeInTheDocument()
         expect(fetchClubConfig).not.toHaveBeenCalled()
     })

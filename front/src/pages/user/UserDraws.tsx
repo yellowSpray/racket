@@ -6,6 +6,7 @@ import { useGroups } from "@/hooks/useGroups"
 import { useMatches } from "@/hooks/useMatches"
 import { useEffectiveRules } from "@/hooks/useEffectiveRules"
 import { DrawTable } from "@/components/admin/draws/DrawTable"
+import { TitreDeSerie } from "@/components/shared/TitreDeSerie"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { BLOC_DEFILANT } from "@/lib/scrollArea"
 
@@ -18,9 +19,9 @@ import { BLOC_DEFILANT } from "@/lib/scrollArea"
  * fil ne changeait rien aux tableaux. Retire le 17 decembre, a la demande de
  * Tim, et la page lit desormais `currentEvent` et `currentRound`.
  *
- * Le titre est celui de l'entree de menu, Tableaux. Il disait le nom du club,
- * que le premier segment du fil affiche deja quelques pixels plus haut : la
- * page n'interroge donc plus la configuration du club.
+ * Le titre dit l'evenement et la serie, `TitreDeSerie`, comme cote admin. Il
+ * disait le nom du club, que le premier segment du fil affiche deja : la page
+ * n'interroge donc plus la configuration du club.
  */
 export function UserDraws() {
     const { profile } = useAuth()
@@ -38,9 +39,8 @@ export function UserDraws() {
         }
     }, [currentRound?.id, fetchGroupsByRound, fetchMatchesByRound])
 
-    const titre = useHeaderSlot(
-        <h3 className="text-lg font-semibold">Tableaux</h3>
-    )
+    // L'evenement et la serie du fil d'Ariane, comme cote admin.
+    const titre = useHeaderSlot(<TitreDeSerie />)
 
     const matchesByGroup = useMemo(() => {
         const map = new Map<string, typeof matches>()
