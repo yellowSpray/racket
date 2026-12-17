@@ -494,6 +494,41 @@ describe('Header', () => {
   })
 
   /*
+   * La marque ramene a l'accueil de l'espace affiche. Elle menait a `/`, dont
+   * la redirection lit le role : un admin en vue joueur repartait cote admin.
+   */
+  describe('la marque', () => {
+    it('ramene un admin en vue joueur a l\'accueil joueur', () => {
+      mockPathname.value = '/user/draws'
+      connecte('admin')
+      render(<Header />)
+      expect(screen.getByRole('link', { name: 'Racket Fest' })).toHaveAttribute('href', '/user')
+    })
+
+    it('ramene un admin a l\'accueil admin depuis son espace', () => {
+      mockPathname.value = '/admin/players'
+      connecte('admin')
+      render(<Header />)
+      expect(screen.getByRole('link', { name: 'Racket Fest' })).toHaveAttribute('href', '/admin')
+    })
+
+    it('ramene un joueur a son accueil', () => {
+      mockPathname.value = '/user/draws'
+      connecte('user')
+      render(<Header />)
+      expect(screen.getByRole('link', { name: 'Racket Fest' })).toHaveAttribute('href', '/user')
+    })
+
+    // Hors des deux espaces, la redirection par role reste la bonne reponse.
+    it('mene a la racine hors de l\'application', () => {
+      mockPathname.value = '/events/join/abc'
+      connecte('admin')
+      render(<Header />)
+      expect(screen.getByRole('link', { name: 'Racket Fest' })).toHaveAttribute('href', '/')
+    })
+  })
+
+  /*
    * Un admin qui joue dans les boxes passe de son espace de gestion a son
    * espace de joueur par une bascule posee juste avant l'avatar.
    */

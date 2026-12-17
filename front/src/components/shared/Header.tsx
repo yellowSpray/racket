@@ -67,8 +67,13 @@ export default function Header() {
               * `DashboardLayout` pose la même largeur sur son `aside`, les deux
               * doivent rester d'accord.
               */}
+            {/*
+              * La marque ramene a l'accueil de l'espace affiche. Elle menait a
+              * `/`, dont la redirection lit le role : un admin en vue joueur
+              * repartait cote admin. Hors des deux espaces, `/` reste juste.
+              */}
             <Link
-                to="/"
+                to={dansLApplication && profile ? racineDeLEspace(espaceAffiche(pathname, profile.role)) : "/"}
                 aria-label="Racket Fest"
                 className={`flex shrink-0 items-center justify-center gap-2.5 lg:justify-start ${RAIL} ${RAIL_PADDING}`}
             >
