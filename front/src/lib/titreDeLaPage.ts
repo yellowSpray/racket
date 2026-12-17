@@ -4,12 +4,15 @@
  * Il disait « Racket Fest » sur toutes les pages : dix onglets ouverts, dix
  * fois le meme mot. Il dit desormais ou l'on est.
  *
- * LA PAGE D'ABORD, LA MARQUE ENSUITE. Quand les onglets se resserrent, le
- * navigateur coupe la fin du titre : c'est la marque qui doit partir, le
- * pictogramme la porte deja.
+ * LA MARQUE D'ABORD, LA PAGE ENSUITE, SEPAREES PAR UN TIRET SIMPLE :
+ * « Racket Fest - Tableaux ». Choix de Tim le 17 decembre, qui ne veut pas de
+ * point median. La premiere version mettait la page devant, parce que le
+ * navigateur coupe la fin du titre quand les onglets se resserrent : sur une
+ * barre tres chargee, c'est donc la page qui part la premiere.
  *
- * L'ESPACE JOUEUR SE DIT. Un admin qui joue a souvent les deux espaces ouverts,
- * et Tableaux comme Mon profil existent des deux cotes.
+ * L'ESPACE JOUEUR SE DIT, entre la marque et la page. Un admin qui joue a
+ * souvent les deux espaces ouverts, et Tableaux comme Mon profil existent des
+ * deux cotes.
  *
  * Les noms sont ceux de la barre laterale et des titres de page, pour que
  * l'onglet et l'ecran disent la meme chose. La serie n'a pas son numero : il
@@ -17,7 +20,7 @@
  */
 
 const MARQUE = "Racket Fest"
-const SEPARATEUR = " · "
+const SEPARATEUR = " - "
 
 const ADMIN: Record<string, string> = {
     "": "Dashboard",
@@ -41,7 +44,7 @@ const JOUEUR: Record<string, string> = {
 }
 
 function avecMarque(...morceaux: string[]): string {
-    return [...morceaux, MARQUE].join(SEPARATEUR)
+    return [MARQUE, ...morceaux].join(SEPARATEUR)
 }
 
 export function titreDeLaPage(pathname: string): string {
@@ -58,7 +61,7 @@ export function titreDeLaPage(pathname: string): string {
     }
 
     if (espace === "user") {
-        if (reste.length === 0 && page in JOUEUR) return avecMarque(JOUEUR[page], "Joueur")
+        if (reste.length === 0 && page in JOUEUR) return avecMarque("Joueur", JOUEUR[page])
         return MARQUE
     }
 

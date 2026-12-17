@@ -53,9 +53,9 @@ describe('RootLayout', () => {
     it('donne a l\'onglet le nom de la page affichee', () => {
         chemin.value = '/admin/draws'
         const { rerender } = render(<RootLayout />)
-        expect(document.title).toBe('Tableaux · Racket Fest')
+        expect(document.title).toBe('Racket Fest - Tableaux')
         chemin.value = '/user/draws'
         rerender(<RootLayout />)
-        expect(document.title).toBe('Tableaux · Joueur · Racket Fest')
+        expect(document.title).toBe('Racket Fest - Joueur - Tableaux')
     })
 })

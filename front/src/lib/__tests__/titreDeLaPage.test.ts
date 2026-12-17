@@ -3,26 +3,26 @@ import { titreDeLaPage } from '../titreDeLaPage'
 
 /*
  * L'onglet disait « Racket Fest » sur toutes les pages. Il dit desormais ou
- * l'on est, la page d'abord : quand les onglets se resserrent, le navigateur
- * coupe la fin du titre, et c'est la marque qui doit partir, pas la page.
+ * l'on est : la marque, puis la page, separees par un tiret simple. Choix de
+ * Tim, qui ne veut pas de point median.
  */
 describe('titreDeLaPage', () => {
   it.each([
-    ['/admin', 'Dashboard · Racket Fest'],
-    ['/admin/draws', 'Tableaux · Racket Fest'],
-    ['/admin/matches', 'Matchs · Racket Fest'],
-    ['/admin/players', 'Joueurs · Racket Fest'],
-    ['/admin/email', 'Email · Racket Fest'],
-    ['/admin/settings', 'Réglages · Racket Fest'],
-    ['/admin/onboarding', 'Bienvenue · Racket Fest'],
-    ['/admin/profile', 'Mon profil · Racket Fest'],
+    ['/admin', 'Racket Fest - Dashboard'],
+    ['/admin/draws', 'Racket Fest - Tableaux'],
+    ['/admin/matches', 'Racket Fest - Matchs'],
+    ['/admin/players', 'Racket Fest - Joueurs'],
+    ['/admin/email', 'Racket Fest - Email'],
+    ['/admin/settings', 'Racket Fest - Réglages'],
+    ['/admin/onboarding', 'Racket Fest - Bienvenue'],
+    ['/admin/profile', 'Racket Fest - Mon profil'],
   ])('nomme les pages admin : %s', (chemin, titre) => {
     expect(titreDeLaPage(chemin)).toBe(titre)
   })
 
   it('distingue la creation d\'une serie de sa configuration', () => {
-    expect(titreDeLaPage('/admin/settings/events/e1/rounds/new')).toBe('Nouvelle série · Racket Fest')
-    expect(titreDeLaPage('/admin/settings/events/e1/rounds/r4')).toBe('Série · Racket Fest')
+    expect(titreDeLaPage('/admin/settings/events/e1/rounds/new')).toBe('Racket Fest - Nouvelle série')
+    expect(titreDeLaPage('/admin/settings/events/e1/rounds/r4')).toBe('Racket Fest - Série')
   })
 
   /*
@@ -30,27 +30,27 @@ describe('titreDeLaPage', () => {
    * Mon profil existent des deux cotes. L'espace joueur le dit.
    */
   it.each([
-    ['/user', 'Accueil · Joueur · Racket Fest'],
-    ['/user/draws', 'Tableaux · Joueur · Racket Fest'],
-    ['/user/discover', 'Découvrir · Joueur · Racket Fest'],
-    ['/user/rankings', 'Classement · Joueur · Racket Fest'],
-    ['/user/messages', 'Messages · Joueur · Racket Fest'],
-    ['/user/settings', 'Paramètres · Joueur · Racket Fest'],
-    ['/user/profile', 'Mon profil · Joueur · Racket Fest'],
+    ['/user', 'Racket Fest - Joueur - Accueil'],
+    ['/user/draws', 'Racket Fest - Joueur - Tableaux'],
+    ['/user/discover', 'Racket Fest - Joueur - Découvrir'],
+    ['/user/rankings', 'Racket Fest - Joueur - Classement'],
+    ['/user/messages', 'Racket Fest - Joueur - Messages'],
+    ['/user/settings', 'Racket Fest - Joueur - Paramètres'],
+    ['/user/profile', 'Racket Fest - Joueur - Mon profil'],
   ])('nomme les pages joueur et dit l\'espace : %s', (chemin, titre) => {
     expect(titreDeLaPage(chemin)).toBe(titre)
   })
 
   it.each([
-    ['/auth', 'Connexion · Racket Fest'],
-    ['/auth/reset-password', 'Nouveau mot de passe · Racket Fest'],
-    ['/events/join/abc', 'Invitation · Racket Fest'],
+    ['/auth', 'Racket Fest - Connexion'],
+    ['/auth/reset-password', 'Racket Fest - Nouveau mot de passe'],
+    ['/events/join/abc', 'Racket Fest - Invitation'],
   ])('nomme les pages hors application : %s', (chemin, titre) => {
     expect(titreDeLaPage(chemin)).toBe(titre)
   })
 
   it('tolere une barre oblique finale', () => {
-    expect(titreDeLaPage('/admin/draws/')).toBe('Tableaux · Racket Fest')
+    expect(titreDeLaPage('/admin/draws/')).toBe('Racket Fest - Tableaux')
   })
 
   it('garde la marque seule a la racine et sur un chemin inconnu', () => {
@@ -58,7 +58,10 @@ describe('titreDeLaPage', () => {
     expect(titreDeLaPage('/nimporte/quoi')).toBe('Racket Fest')
   })
 
-  it('n\'utilise pas de tiret cadratin', () => {
-    expect(titreDeLaPage('/admin')).not.toContain('—')
+  it('n\'utilise ni point median ni tiret cadratin', () => {
+    for (const chemin of ['/admin', '/user/draws', '/auth']) {
+      expect(titreDeLaPage(chemin)).not.toContain('·')
+      expect(titreDeLaPage(chemin)).not.toContain('—')
+    }
   })
 })
