@@ -164,8 +164,22 @@ export function GroupDndManager({ initialGroups, onFinish, onCancel }: GroupDndM
         }
     }
 
+    /*
+     * LA ZONE REMPLIT L'ETAPE ET DEFILE DANS SA BOITE. Elle etait bornee a
+     * 400 px de haut et s'arretait au tiers d'un grand ecran, alors que la
+     * branche d'apercu de la meme etape remplit deja la hauteur. Meme chaine
+     * ici : `flex-1 min-h-0` a chaque etage. Dans le dialogue de creation
+     * d'evenement, qui n'est pas une colonne flexible, la grille garde sa
+     * hauteur naturelle et c'est le dialogue qui defile, borne par `DIALOGUE`.
+     *
+     * AUTANT DE BOXES PAR RANGEE QUE LA LARGEUR EN PORTE. Deux colonnes a
+     * partir de `lg` donnaient des boxes de 1100 px sur un ecran de 2300, ou le
+     * nom et le classement se perdaient de vue d'un bout a l'autre de la
+     * ligne. 18rem est la largeur d'une liste de noms ; `min(100%, ...)` evite
+     * le debordement sur un telephone. Demande de Tim le 17 decembre.
+     */
     return (
-        <div className="grid gap-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-4">
             <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">
                     Glissez les joueurs entre les groupes
@@ -198,7 +212,10 @@ export function GroupDndManager({ initialGroups, onFinish, onCancel }: GroupDndM
                 onDragOver={handleDragOver}
                 onDragEnd={handleDragEnd}
             >
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto">
+                <div
+                    data-grille-des-boxes
+                    className="grid min-h-0 flex-1 content-start grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4 overflow-y-auto"
+                >
                     {localGroups.map(group => (
                         <DroppableGroupColumn
                             key={group.id}
