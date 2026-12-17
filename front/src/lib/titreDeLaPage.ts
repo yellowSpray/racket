@@ -10,9 +10,9 @@
  * navigateur coupe la fin du titre quand les onglets se resserrent : sur une
  * barre tres chargee, c'est donc la page qui part la premiere.
  *
- * L'ESPACE JOUEUR SE DIT, entre la marque et la page. Un admin qui joue a
- * souvent les deux espaces ouverts, et Tableaux comme Mon profil existent des
- * deux cotes.
+ * L'ESPACE NE SE DIT PAS. « Joueur » s'intercalait entre la marque et la page
+ * pour l'admin qui a les deux espaces ouverts ; Tim l'a retire le 17 decembre.
+ * Tableaux et Mon profil portent donc le meme titre des deux cotes.
  *
  * Les noms sont ceux de la barre laterale et des titres de page, pour que
  * l'onglet et l'ecran disent la meme chose. La serie n'a pas son numero : il
@@ -61,7 +61,7 @@ export function titreDeLaPage(pathname: string): string {
     }
 
     if (espace === "user") {
-        if (reste.length === 0 && page in JOUEUR) return avecMarque("Joueur", JOUEUR[page])
+        if (reste.length === 0 && page in JOUEUR) return avecMarque(JOUEUR[page])
         return MARQUE
     }
 

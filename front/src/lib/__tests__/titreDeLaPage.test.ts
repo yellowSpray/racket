@@ -25,19 +25,16 @@ describe('titreDeLaPage', () => {
     expect(titreDeLaPage('/admin/settings/events/e1/rounds/r4')).toBe('Racket Fest - Série')
   })
 
-  /*
-   * Un admin qui joue aussi a souvent les deux espaces ouverts : Tableaux et
-   * Mon profil existent des deux cotes. L'espace joueur le dit.
-   */
+  // L'espace ne se dit pas : Tim l'a retire le 17 decembre.
   it.each([
-    ['/user', 'Racket Fest - Joueur - Accueil'],
-    ['/user/draws', 'Racket Fest - Joueur - Tableaux'],
-    ['/user/discover', 'Racket Fest - Joueur - Découvrir'],
-    ['/user/rankings', 'Racket Fest - Joueur - Classement'],
-    ['/user/messages', 'Racket Fest - Joueur - Messages'],
-    ['/user/settings', 'Racket Fest - Joueur - Paramètres'],
-    ['/user/profile', 'Racket Fest - Joueur - Mon profil'],
-  ])('nomme les pages joueur et dit l\'espace : %s', (chemin, titre) => {
+    ['/user', 'Racket Fest - Accueil'],
+    ['/user/draws', 'Racket Fest - Tableaux'],
+    ['/user/discover', 'Racket Fest - Découvrir'],
+    ['/user/rankings', 'Racket Fest - Classement'],
+    ['/user/messages', 'Racket Fest - Messages'],
+    ['/user/settings', 'Racket Fest - Paramètres'],
+    ['/user/profile', 'Racket Fest - Mon profil'],
+  ])('nomme les pages joueur sans dire l\'espace : %s', (chemin, titre) => {
     expect(titreDeLaPage(chemin)).toBe(titre)
   })
 

@@ -54,8 +54,8 @@ describe('RootLayout', () => {
         chemin.value = '/admin/draws'
         const { rerender } = render(<RootLayout />)
         expect(document.title).toBe('Racket Fest - Tableaux')
-        chemin.value = '/user/draws'
+        chemin.value = '/user/discover'
         rerender(<RootLayout />)
-        expect(document.title).toBe('Racket Fest - Joueur - Tableaux')
+        expect(document.title).toBe('Racket Fest - Découvrir')
     })
 })
