@@ -231,7 +231,8 @@ describe('Header, barre pleine largeur', () => {
     connecte()
     render(<Header />)
     const champ = champDeploye()
-    expect(champ.className).toContain('w-48')
+    // 160 a 1024 et non plus 192 : la bascule d'espace a pris 32 px au fil.
+    expect(champ.className).toContain('w-40')
     expect(champ.className).toContain('xl:w-64')
     expect(champ.className).toContain('2xl:w-84')
     // Le bloc entier disparait sous 1024, ou le champ replie prend le relais.
@@ -240,7 +241,7 @@ describe('Header, barre pleine largeur', () => {
 
   /*
    * Le rappel du raccourci part avant la largeur : il occupe 44 px de retrait
-   * interieur, donc le garder sur un champ de 192 le viderait de sa place utile.
+   * interieur, donc le garder sur un champ de 160 le viderait de sa place utile.
    */
   it('ne garde le rappel du raccourci que sur les grands ecrans', () => {
     connecte()
@@ -489,6 +490,35 @@ describe('Header', () => {
     const lien = screen.getByText('Jean Dupont').closest('a')!
     expect(lien.className).toContain('hidden')
     expect(lien.className).toContain('sm:flex')
+  })
+
+  /*
+   * Un admin qui joue dans les boxes passe de son espace de gestion a son
+   * espace de joueur par une bascule posee juste avant l'avatar.
+   */
+  describe('la bascule Admin / Joueur', () => {
+    beforeEach(() => { mockPathname.value = '/admin' })
+
+    it('est offerte a un admin, juste avant l\'avatar', () => {
+      connecte('admin')
+      render(<Header />)
+      const bascule = screen.getByRole('navigation', { name: /changer d'espace/i })
+      const avatar = screen.getByText('Jean Dupont').closest('a')!
+      expect(bascule.nextElementSibling).toBe(avatar)
+    })
+
+    it('n\'est jamais offerte a un joueur', () => {
+      mockPathname.value = '/user'
+      connecte('user')
+      render(<Header />)
+      expect(screen.queryByRole('navigation', { name: /changer d'espace/i })).not.toBeInTheDocument()
+    })
+
+    it('n\'est pas offerte a un visiteur anonyme', () => {
+      anonyme()
+      render(<Header />)
+      expect(screen.queryByRole('navigation', { name: /changer d'espace/i })).not.toBeInTheDocument()
+    })
   })
 
   it('n\'offre pas le menu du compte a un visiteur anonyme', () => {

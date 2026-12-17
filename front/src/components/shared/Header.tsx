@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Link, useLocation } from "react-router"
 import { Button } from "@/components/ui/button"
 import { AvatarDuCompte, MenuDuCompte } from "@/components/shared/MenuDuCompte"
+import { BasculeDEspace } from "@/components/shared/BasculeDEspace"
 import { useAuth } from "@/contexts/AuthContext"
 import { useHeaderActionsRegister, useHeaderHasActions } from "@/contexts/HeaderSlotContext"
 import { AppBreadcrumb } from "@/components/shared/AppBreadcrumb"
@@ -133,8 +134,14 @@ export default function Header() {
                      *
                      *   2xl et plus   336 px, avec le rappel du raccourci
                      *   xl            256 px, le rappel part le premier
-                     *   lg            192 px, l'invite se laisse rogner
+                     *   lg            160 px, l'invite se reduit a « Rechercher »
                      *   sous lg       un bouton rond de 32, comme ses voisins
+                     *
+                     * Le palier lg faisait 192 px. Il a rendu 32 px au fil
+                     * d'Ariane quand la bascule Admin / Joueur est arrivee :
+                     * le fil en demande 387 pour un evenement au nom de
+                     * 17 lettres, et n'en avait plus que 365 a 1024. Il n'y
+                     * affichait de toute facon que « Rechercher ».
                      *
                      * Le raccourci s'en va avant la largeur : il occupe 44 px de
                      * retrait interieur, donc le garder sur un champ court le
@@ -163,7 +170,7 @@ export default function Header() {
                                 value={recherche}
                                 onChange={e => setRecherche(e.target.value)}
                                 onKeyDown={e => { if (e.key === "Enter") lancer() }}
-                                className="peer h-8 w-48 rounded-full border border-border bg-accent pl-9 pr-3 text-sm focus-visible:border-ring focus-visible:outline-none xl:w-64 2xl:w-84 2xl:pr-16"
+                                className="peer h-8 w-40 rounded-full border border-border bg-accent pl-9 pr-3 text-sm focus-visible:border-ring focus-visible:outline-none xl:w-64 2xl:w-84 2xl:pr-16"
                             />
                             <span
                                 data-invite-recherche
@@ -261,6 +268,12 @@ export default function Header() {
                           * les onglets n'en tiennent que cinq et que ces deux
                           * gestes n'avaient plus d'autre maison.
                           */}
+                        {/*
+                          * La bascule Admin / Joueur, pour l'admin qui joue
+                          * aussi. Au-dessus de 640 seulement : en dessous elle
+                          * vit dans le menu de l'avatar.
+                          */}
+                        <BasculeDEspace role={profile.role} />
                         <Link
                             to={profile.role === "user" ? "/user/profile" : "/admin/profile"}
                             className="hidden shrink-0 items-center gap-2 rounded-full sm:flex"
