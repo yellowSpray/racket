@@ -472,6 +472,7 @@ describe('Header', () => {
   })
 
   it('links profile to correct route for admin', () => {
+    mockPathname.value = '/admin'
     connecte('admin')
     render(<Header />)
     expect(screen.getByText('Jean Dupont').closest('a')).toHaveAttribute('href', '/admin/profile')
@@ -525,6 +526,14 @@ describe('Header', () => {
     anonyme()
     render(<Header />)
     expect(screen.queryByRole('button', { name: /menu du compte/i })).not.toBeInTheDocument()
+  })
+
+  // Le profil suit l'espace affiche : un admin en vue joueur y reste.
+  it('garde un admin dans l\'espace joueur quand il touche son avatar', () => {
+    mockPathname.value = '/user/draws'
+    connecte('admin')
+    render(<Header />)
+    expect(screen.getByText('Jean Dupont').closest('a')).toHaveAttribute('href', '/user/profile')
   })
 
   it('links profile to correct route for user', () => {

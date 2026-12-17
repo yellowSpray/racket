@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router"
 import { Button } from "@/components/ui/button"
 import { AvatarDuCompte, MenuDuCompte } from "@/components/shared/MenuDuCompte"
 import { BasculeDEspace } from "@/components/shared/BasculeDEspace"
+import { espaceAffiche, racineDeLEspace } from "@/lib/espace"
 import { useAuth } from "@/contexts/AuthContext"
 import { useHeaderActionsRegister, useHeaderHasActions } from "@/contexts/HeaderSlotContext"
 import { AppBreadcrumb } from "@/components/shared/AppBreadcrumb"
@@ -263,10 +264,11 @@ export default function Header() {
                         </Button>
                         {/*
                           * Deux avatars pour deux largeurs. Au-dessus de 640 un
-                          * lien vers le profil, la barre laterale portant deja
-                          * Reglages et Quitter. En dessous un menu, parce que
-                          * les onglets n'en tiennent que cinq et que ces deux
-                          * gestes n'avaient plus d'autre maison.
+                          * lien vers le profil de l'espace affiche, la barre
+                          * laterale portant deja Reglages et Quitter. En
+                          * dessous un menu, parce que les onglets n'en
+                          * tiennent que cinq et que ces deux gestes n'avaient
+                          * plus d'autre maison.
                           */}
                         {/*
                           * La bascule Admin / Joueur, pour l'admin qui joue
@@ -275,7 +277,7 @@ export default function Header() {
                           */}
                         <BasculeDEspace role={profile.role} />
                         <Link
-                            to={profile.role === "user" ? "/user/profile" : "/admin/profile"}
+                            to={`${racineDeLEspace(espaceAffiche(pathname, profile.role))}/profile`}
                             className="hidden shrink-0 items-center gap-2 rounded-full sm:flex"
                         >
                             <AvatarDuCompte profile={profile} />

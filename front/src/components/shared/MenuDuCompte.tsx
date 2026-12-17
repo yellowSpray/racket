@@ -1,5 +1,6 @@
-import { Link } from "react-router"
-import { Logout03Icon, Settings01Icon, UserIcon } from "hugeicons-react"
+import { Link, useLocation } from "react-router"
+import { Logout03Icon, Settings01Icon, UserIcon, UserSwitchIcon } from "hugeicons-react"
+import { espaceAffiche, peutChangerDEspace, racineDeLEspace } from "@/lib/espace"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
     DropdownMenu,
@@ -49,6 +50,14 @@ export function AvatarDuCompte({ profile }: { profile: ProfilDuCompte }) {
  *
  * Le menu ne dit pas plus que la barre qu'il remplace : le joueur n'a pas de
  * reglages dans la sienne, il n'en a pas ici.
+ *
+ * IL PORTE AUSSI LA BASCULE ADMIN / JOUEUR SUR TELEPHONE. Le header n'a pas la
+ * place d'une pastille de plus a cote des quatre qu'il porte deja. Elle vient
+ * en tete du menu, seule dans son groupe, et ne propose que l'autre espace.
+ *
+ * TOUT SUIT L'ESPACE AFFICHE, PAS LE ROLE. Un admin en vue joueur ouvre son
+ * profil cote joueur, et n'y voit pas les reglages du club : sa barre d'onglets
+ * est alors celle du joueur, le menu ne dit pas plus qu'elle.
  */
 export function MenuDuCompte({
     profile, onSignOut,
@@ -56,7 +65,10 @@ export function MenuDuCompte({
     profile: ProfilDuCompte
     onSignOut: () => void
 }) {
-    const racine = profile.role === "user" ? "/user" : "/admin"
+    const { pathname } = useLocation()
+    const espace = espaceAffiche(pathname, profile.role)
+    const racine = racineDeLEspace(espace)
+    const autre = espace === "admin" ? "joueur" : "admin"
 
     return (
         <DropdownMenu>
@@ -77,6 +89,21 @@ export function MenuDuCompte({
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
 
+                {peutChangerDEspace(profile.role) && (
+                    <>
+                        <DropdownMenuItem asChild className={ENTREE}>
+                            <Link to={racineDeLEspace(autre)}>
+                                {/* Le meme dans les deux sens : c'est le geste
+                                    qui compte, et la silhouette seule est deja
+                                    celle de Mon profil. */}
+                                <UserSwitchIcon size={16} strokeWidth={2} />
+                                {autre === "joueur" ? "Espace joueur" : "Espace admin"}
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                    </>
+                )}
+
                 {/*
                   * 40 px par entree et non les 32 du menu par defaut : on les
                   * vise au doigt, pas au curseur. Et `bg-muted` au foyer, le
@@ -89,7 +116,7 @@ export function MenuDuCompte({
                         Mon profil
                     </Link>
                 </DropdownMenuItem>
-                {profile.role !== "user" && (
+                {espace === "admin" && (
                     <DropdownMenuItem asChild className={ENTREE}>
                         <Link to={`${racine}/settings`}>
                             <Settings01Icon size={16} strokeWidth={2} />
