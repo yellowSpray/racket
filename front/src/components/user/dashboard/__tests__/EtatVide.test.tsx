@@ -80,7 +80,7 @@ describe('les cartes du tableau de bord joueur, vides', () => {
     })
 
     it('Mon tableau', () => {
-        const { container } = render(<MyDrawCard myGroup={null} matches={[]} scoringRules={null as never} />)
+        const { container } = render(<MyDrawCard myGroup={null} matches={[]} myId="p1" />)
         expect(etats(container)).toHaveLength(1)
         expect(etats(container)[0]).toHaveTextContent('Vous n\'êtes dans aucun tableau')
     })

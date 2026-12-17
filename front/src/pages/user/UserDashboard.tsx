@@ -122,6 +122,7 @@ export function UserDashboard() {
                     className="col-start-8 col-span-13 row-start-5 row-span-12 min-h-0"
                     myGroup={myGroup}
                     matches={matches}
+                    myId={profile?.id ?? ""}
                     scoringRules={scoring}
                 />
                 <EvolutionCard
