@@ -90,4 +90,24 @@ describe('WizardStepMatches — hauteur', () => {
     it('garde la hauteur pleine meme sans match genere', () => {
         expect(renderStep(false)).toHaveClass('flex-1', 'min-h-0')
     })
+
+    /*
+     * Le cadre pointille prenait sa hauteur naturelle et s'arretait au quart
+     * de l'ecran, le bouton Terminer juste dessous. Il descend jusqu'en bas,
+     * son contenu centre dedans. Demande de Tim le 17 decembre.
+     */
+    it('etire le cadre « Aucun match genere » jusqu\'en bas, contenu centre', () => {
+        renderStep(false)
+        const cadre = screen.getByText('Aucun match généré').parentElement!
+        expect(cadre).toHaveClass('flex', 'flex-1', 'flex-col', 'items-center', 'justify-center', 'border-dashed')
+        expect(screen.getByRole('button', { name: /générer les matchs/i })).toBeInTheDocument()
+    })
+
+    it('etire de meme le cadre « Generation impossible »', () => {
+        render(
+            <WizardStepMatches event={event} round={round} groups={[]} matches={[]} onMatchesChanged={vi.fn()} />
+        )
+        const cadre = screen.getByText('Génération impossible').parentElement!
+        expect(cadre).toHaveClass('flex', 'flex-1', 'flex-col', 'items-center', 'justify-center', 'border-dashed')
+    })
 })

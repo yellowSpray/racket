@@ -34,6 +34,9 @@ interface WizardStepMatchesProps {
     onFinish?: () => void
 }
 
+/** Le cadre pointille d'une etape sans match : toute la hauteur, contenu centre. */
+const CADRE_VIDE = "flex flex-1 flex-col items-center justify-center text-center py-12 border-2 border-dashed rounded-lg"
+
 export function WizardStepMatches({ event, round, groups, matches, onMatchesChanged, onPrevious, onFinish }: WizardStepMatchesProps) {
     const { generateMatches, deleteMatchesByRound, unplacedMatches, playerConstraints, updateMatchSchedule } = useMatches()
     const [generating, setGenerating] = useState(false)
@@ -164,8 +167,15 @@ export function WizardStepMatches({ event, round, groups, matches, onMatchesChan
                 </div>
             )}
 
+            {/*
+              * Les deux cadres pointilles descendent jusqu'en bas de l'etape,
+              * leur contenu centre dedans, comme le planning qui les remplace
+              * une fois les matchs generes. Ils prenaient leur hauteur
+              * naturelle et s'arretaient au quart de l'ecran. Demande de Tim le
+              * 17 decembre. `py-12` reste le plancher quand la place manque.
+              */}
             {!canGenerate ? (
-                <div className="text-center py-12 border-2 border-dashed rounded-lg">
+                <div className={CADRE_VIDE}>
                     <Calendar03Icon className="mx-auto h-12 w-12 text-gray-400" />
                     <h3 className="mt-4 text-lg font-semibold">Génération impossible</h3>
                     <p className="text-gray-500 mt-2 mb-4">
@@ -180,7 +190,7 @@ export function WizardStepMatches({ event, round, groups, matches, onMatchesChan
                     </ul>
                 </div>
             ) : !hasMatches ? (
-                <div className="text-center py-12 border-2 border-dashed rounded-lg">
+                <div className={CADRE_VIDE}>
                     <Calendar03Icon className="mx-auto h-12 w-12 text-gray-400" />
                     <h3 className="mt-4 text-lg font-semibold">Aucun match généré</h3>
                     <p className="text-gray-500 mt-2">
