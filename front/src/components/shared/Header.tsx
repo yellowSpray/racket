@@ -49,6 +49,15 @@ export default function Header() {
     const dansLApplication = pathname.startsWith("/admin") || pathname.startsWith("/user")
 
     /*
+     * La recherche et le lien d'invitation sont des outils d'organisateur.
+     * Dans l'espace joueur, aucune page ne lit la recherche et Entree n'y mene
+     * nulle part : le champ ne faisait rien. Le lien, lui, est un geste
+     * d'admin. Les deux quittent l'espace joueur, le fil d'Ariane reste.
+     */
+    const outilsDOrganisateur =
+        isAuthenticated && !!profile && espaceAffiche(pathname, profile.role) === "admin"
+
+    /*
      * La recherche repliee. L'ouverture doit poser le foyer dans le champ, sans
      * quoi il faudrait deux clics pour ecrire, et c'est le foyer qui la referme.
      */
@@ -127,7 +136,7 @@ export default function Header() {
                   * club : il suit donc le fil d'Ariane. Absent si l'événement n'a
                   * pas de jeton, ce qui est le cas d'un club fermé aux visiteurs.
                   */}
-                {isAuthenticated && currentEvent?.invite_token && (
+                {outilsDOrganisateur && currentEvent?.invite_token && (
                     <EventInviteLink
                         iconOnly
                         inviteUrl={getInviteUrl(currentEvent.invite_token)}
@@ -135,7 +144,7 @@ export default function Header() {
                     />
                 )}
 
-                {isAuthenticated && (
+                {outilsDOrganisateur && (
                     /*
                      * La recherche filtre la page affichee : le champ ecrit dans
                      * `RechercheContext`, la page lit et filtre ce qu'elle montre.

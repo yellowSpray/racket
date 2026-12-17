@@ -518,6 +518,54 @@ describe('Header', () => {
   })
 
   /*
+   * La recherche et le lien d'invitation sont des outils d'organisateur. Cote
+   * joueur, aucune page ne lit la recherche et Entree n'y mene nulle part :
+   * le champ ne faisait rien. Retires de l'espace joueur le 17 decembre.
+   */
+  describe('les outils d\'organisateur', () => {
+    function recherches() {
+      return screen.queryAllByRole('searchbox', { name: /rechercher/i })
+    }
+    function invitation() {
+      return screen.queryByRole('button', { name: /lien d'invitation|copier/i })
+    }
+
+    it('restent offerts dans l\'espace admin', () => {
+      mockPathname.value = '/admin/draws'
+      connecte('admin')
+      render(<Header />)
+      expect(recherches()).toHaveLength(2)
+      expect(invitation()).toBeInTheDocument()
+    })
+
+    it('quittent l\'espace joueur d\'un admin', () => {
+      mockPathname.value = '/user/draws'
+      connecte('admin')
+      render(<Header />)
+      expect(recherches()).toHaveLength(0)
+      expect(document.querySelector('[data-recherche]')).toBeNull()
+      expect(document.querySelector('[data-recherche-repliee]')).toBeNull()
+      expect(invitation()).not.toBeInTheDocument()
+    })
+
+    it('ne sont jamais offerts a un joueur', () => {
+      mockPathname.value = '/user'
+      connecte('user')
+      render(<Header />)
+      expect(recherches()).toHaveLength(0)
+      expect(invitation()).not.toBeInTheDocument()
+    })
+
+    // Le fil d'Ariane, lui, reste : c'est lui qui choisit l'evenement et la serie.
+    it('laissent le fil d\'Ariane a l\'espace joueur', () => {
+      mockPathname.value = '/user/draws'
+      connecte('admin')
+      render(<Header />)
+      expect(screen.getAllByTestId('fil-ariane').length).toBeGreaterThan(0)
+    })
+  })
+
+  /*
    * La marque ramene a l'accueil de l'espace affiche. Elle menait a `/`, dont
    * la redirection lit le role : un admin en vue joueur repartait cote admin.
    */
@@ -611,6 +659,8 @@ describe('Header', () => {
    */
   describe('la recherche agit', () => {
     beforeEach(() => {
+      // La recherche ne vit que dans l'espace admin.
+      mockPathname.value = '/admin'
       recherche.valeur = ''
       recherche.setRecherche.mockClear()
       recherche.lancer.mockClear()
