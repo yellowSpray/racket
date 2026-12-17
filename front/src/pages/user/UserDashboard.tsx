@@ -145,14 +145,18 @@ export function UserDashboard() {
               * A PARTIR DE 1024 PX, LA PISTE DEVIENT UNE GRILLE et la page
               * defile en hauteur. Meme seuil que le dashboard admin.
               *
-              *   colonne < 72rem   Ce soir | Mes chiffres, puis Mon box
+              *   colonne < 80rem   Ce soir | Mes chiffres, puis Mon box
               *                     sur toute la largeur
-              *   colonne >= 72rem  Ce soir | Mon box | Mes chiffres
+              *   colonne >= 80rem  Ce soir | Mon box | Mes chiffres
               *
               * Mon box ne va jamais dans une colonne etroite : le tableau du
               * box demande 519 px, et a cote de Ce soir il n'en avait que 345
               * a 1024, reduit aux deux tiers. Les colonnes laterales font
-              * 280 px pour que, a 1440, il garde sa taille.
+              * 340 px : a 280, essaye d'abord, les noms de Mes matchs se
+              * cassaient au milieu du mot et la frise d'Evolution etait
+              * rognee. 80rem, c'est 340 + 567 + 340 et deux gouttieres, soit
+              * a partir de 1550 px d'ecran ; a 1440 la page reste en deux
+              * colonnes.
               *
               * Container query pour le second seuil : la largeur qui compte
               * est celle de la colonne de contenu, pas celle de l'ecran.
@@ -162,7 +166,7 @@ export function UserDashboard() {
                     ref={piste}
                     onScroll={suivreLaPosition}
                     data-carrousel
-                    className="flex min-h-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:snap-none lg:grid-cols-2 lg:content-start lg:items-start lg:overflow-x-visible lg:overflow-y-auto @min-[72rem]/accueil:grid-cols-[280px_minmax(0,1fr)_280px]"
+                    className="flex min-h-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:snap-none lg:grid-cols-2 lg:content-start lg:items-start lg:overflow-x-visible lg:overflow-y-auto @min-[80rem]/accueil:grid-cols-[340px_minmax(0,1fr)_340px]"
                 >
                     <section aria-label="Ce soir" className={ECRAN}>
                         <NextMatchCard
@@ -183,7 +187,7 @@ export function UserDashboard() {
 
                     <section
                         aria-label="Mon box"
-                        className={`${ECRAN} lg:col-span-2 lg:row-start-2 @min-[72rem]/accueil:col-span-1 @min-[72rem]/accueil:col-start-2 @min-[72rem]/accueil:row-start-1`}
+                        className={`${ECRAN} lg:col-span-2 lg:row-start-2 @min-[80rem]/accueil:col-span-1 @min-[80rem]/accueil:col-start-2 @min-[80rem]/accueil:row-start-1`}
                     >
                         <MyDrawCard
                             myGroup={myGroup}
@@ -195,7 +199,7 @@ export function UserDashboard() {
 
                     <section
                         aria-label="Mes chiffres"
-                        className={`${ECRAN} lg:col-start-2 lg:row-start-1 @min-[72rem]/accueil:col-start-3`}
+                        className={`${ECRAN} lg:col-start-2 lg:row-start-1 @min-[80rem]/accueil:col-start-3`}
                     >
                         <UserStatsCard stats={stats} serie={currentRound?.round_number ?? null} resultats={resultats} />
                         <EloCard elo={profile?.power_ranking} />
