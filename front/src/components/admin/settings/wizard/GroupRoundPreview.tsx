@@ -5,6 +5,7 @@ import type { PlayerMovement } from "@/lib/playerMovement"
 import { useMemo, useEffect } from "react"
 import { generateGroupRounds, calculateDates, SCHEDULE_TEMPLATES, optimizePlayerOrderForAbsences } from "@/lib/matchScheduler"
 import { DrawTable } from "@/components/admin/draws/DrawTable"
+import { CONTENEUR_DES_TABLEAUX, GRILLE_DES_TABLEAUX } from "@/lib/grilleDesTableaux"
 
 interface GroupRoundPreviewProps {
     round: EventRound
@@ -96,19 +97,34 @@ export function GroupRoundPreview({ round, groups, playerAbsences, playerMovemen
     }, [optimizedGroups, groupRounds, dates])
 
     return (
-        // `auto-rows-min` + `content-start` sont indispensables : la grille a une hauteur
-        // definie (flex-1), donc sans eux ses lignes se partagent l'espace disponible et
-        // le `h-full` de DrawTable, combine a son `overflow-hidden`, rogne les tableaux.
-        // Trois colonnes au-dela de 1920px, comme la page Tirages.
-        <div className="grid grid-cols-1 lg:grid-cols-2 3xl:grid-cols-3 gap-4 flex-1 min-h-0 overflow-y-auto auto-rows-min content-start">
-            {optimizedGroups.map(group => (
-                <DrawTable
-                    key={group.id}
-                    group={group}
-                    matches={matchesByGroup.get(group.id) ?? []}
-                    playerMovements={playerMovements}
-                />
-            ))}
+        /*
+         * LA GRILLE DE LA PAGE TABLEAUX, voir `lib/grilleDesTableaux` : par
+         * paliers sur la largeur de la colonne, 519 px au minimum par tableau,
+         * quatre par rangee au plus. L'apercu gardait une, deux puis trois
+         * colonnes selon l'ecran. Demande de Tim le 17 decembre.
+         *
+         * La zone qui defile porte le conteneur, la grille vit dedans : une
+         * container query mesure la boite qui la contient, et celle-ci est
+         * aussi celle qui prend la hauteur restante. Container query et non
+         * `lg:`, l'apercu vivant aussi dans le dialogue de creation
+         * d'evenement, dont la largeur n'est pas celle de l'ecran.
+         *
+         * `auto-rows-min` + `content-start` restent : sans eux, si la grille
+         * recevait une hauteur definie, ses lignes se partageraient l'espace et
+         * le `h-full` de DrawTable, combine a son `overflow-hidden`, rognerait
+         * les tableaux.
+         */
+        <div className={`${CONTENEUR_DES_TABLEAUX} flex-1 min-h-0 overflow-y-auto`}>
+            <div className={`${GRILLE_DES_TABLEAUX} auto-rows-min content-start`}>
+                {optimizedGroups.map(group => (
+                    <DrawTable
+                        key={group.id}
+                        group={group}
+                        matches={matchesByGroup.get(group.id) ?? []}
+                        playerMovements={playerMovements}
+                    />
+                ))}
+            </div>
         </div>
     )
 }

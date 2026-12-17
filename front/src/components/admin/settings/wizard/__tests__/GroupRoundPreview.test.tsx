@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { GroupRoundPreview } from '../GroupRoundPreview'
 import type { EventRound } from '@/types/event'
 import type { Group } from '@/types/draw'
+import { CONTENEUR_DES_TABLEAUX, GRILLE_DES_TABLEAUX } from '@/lib/grilleDesTableaux'
 
 vi.mock('@/components/admin/draws/DrawTable', () => ({
     DrawTable: ({ group }: { group: Group }) => <div data-testid="draw-table">{group.group_name}</div>,
@@ -39,18 +40,31 @@ describe('GroupRoundPreview — mise en page', () => {
         expect(screen.getAllByTestId('draw-table')).toHaveLength(5)
     })
 
-    it('passe à trois colonnes sur les grands écrans, comme la page Tirages', () => {
-        expect(renderPreview()).toHaveClass('lg:grid-cols-2', '3xl:grid-cols-3')
+    function grille() {
+        return screen.getAllByTestId('draw-table')[0].parentElement!
+    }
+
+    /*
+     * La grille de la page Tableaux, admin comme joueur : par paliers sur la
+     * largeur de la colonne, 519 px au minimum par tableau, quatre par rangee
+     * au plus. L'apercu gardait une, deux puis trois colonnes selon l'ecran.
+     * Demande de Tim le 17 decembre.
+     */
+    it('range les tableaux comme la page Tableaux', () => {
+        const zone = renderPreview()
+        expect(zone).toHaveClass(...CONTENEUR_DES_TABLEAUX.split(' '))
+        for (const c of GRILLE_DES_TABLEAUX.split(' ')) expect(grille()).toHaveClass(c)
+        expect(grille().className).not.toMatch(/(lg|3xl):grid-cols/)
     })
 
     it('laisse chaque tableau prendre sa hauteur naturelle', () => {
         // Sans cela, la grille a une hauteur définie, ses lignes se partagent l'espace
-        // et `h-full` sur DrawTable rogne les tableaux — on ne voyait plus que 4 joueurs.
-        const grid = renderPreview()
-        expect(grid).toHaveClass('auto-rows-min', 'content-start')
+        // et `h-full` sur DrawTable rogne les tableaux. On ne voyait plus que 4 joueurs.
+        renderPreview()
+        expect(grille()).toHaveClass('auto-rows-min', 'content-start')
     })
 
-    it('fait défiler la grille, pas la page', () => {
+    it('fait défiler la zone des tableaux, pas la page', () => {
         expect(renderPreview()).toHaveClass('flex-1', 'min-h-0', 'overflow-y-auto')
     })
 })
