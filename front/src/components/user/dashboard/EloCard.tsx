@@ -1,51 +1,96 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { TennisBallIcon, BarChartIcon } from "hugeicons-react"
-
-const TIERS = [
-    { name: "Gris",  min: 0,    color: "text-muted-foreground" },
-    { name: "Bleu",  min: 400,  color: "text-blue-500"         },
-    { name: "Vert",  min: 800,  color: "text-primary"          },
-    { name: "Ambre", min: 1200, color: "text-amber-500"        },
-    { name: "Rouge", min: 1600, color: "text-red-500"          },
-]
-
-function getEloInfo(elo?: number): { rankLabel: string; color: string } {
-    if (elo === undefined) return { rankLabel: "-", color: "text-muted-foreground" }
-
-    let tier = TIERS[0]
-    for (const t of TIERS) {
-        if (elo >= t.min) tier = t
-    }
-
-    const withinTier = elo - tier.min
-    const rank = Math.min(3, Math.floor(withinTier / (400 / 3)) + 1)
-    const roman = ["I", "II", "III"][rank - 1]
-
-    return { rankLabel: `${tier.name} ${roman}`, color: tier.color }
-}
+import { ChartIncreaseIcon } from "hugeicons-react"
+import { EtatVide } from "@/components/user/dashboard/EtatVide"
+import { PALIERS_ELO, situerElo } from "@/lib/elo"
 
 interface EloCardProps {
     elo?: number
     className?: string
 }
 
-export function EloCard({ elo, className }: EloCardProps) {
-    const { rankLabel, color } = getEloInfo(elo)
+/**
+ * La dalle Elo, refaite le 18 decembre sur la maquette A de Tim.
+ *
+ * La valeur en grand, le palier en clair et la distance au rang suivant, puis
+ * l'echelle des cinq paliers, trois rangs chacun : les rangs franchis prennent
+ * la teinte de leur palier, le rang courant est plus haut et cerne de noir.
+ * Elle etait reduite a 20 px de large sur telephone et coupee a 1440.
+ *
+ * Les teintes viennent de `lib/elo`, pales : le palier qualifie, il n'appelle
+ * pas a agir. La regle des paliers y vit aussi.
+ */
+export function EloCard({ elo, className = "" }: EloCardProps) {
+    const situation = elo === undefined || elo === null ? null : situerElo(elo)
 
     return (
         <Card className={`${className} flex flex-col`}>
             <CardHeader>
-                <CardTitle className="flex items-center justify-center gap-2 text-sm">
-                    <BarChartIcon size={16} className="text-foreground" />
+                <CardTitle className="flex items-center gap-2 text-sm">
+                    <ChartIncreaseIcon size={16} className="text-foreground" />
                     Elo
                 </CardTitle>
             </CardHeader>
-            <CardContent className="flex-1 flex flex-col items-center justify-center gap-1.5">
-                <TennisBallIcon size={20} className={color} />
-                <span className={`text-sm uppercase font-semibold ${color}`}>{rankLabel}</span>
-                <span className={`text-[10px] font-bold text-foreground`}>
-                    {elo ?? "-"}
-                </span>
+            <CardContent className="flex flex-1 flex-col gap-5">
+                {!situation ? (
+                    <EtatVide icone={ChartIncreaseIcon}>Aucun Elo pour l'instant</EtatVide>
+                ) : (
+                    <>
+                        <div className="flex items-end justify-between gap-3">
+                            <span className="text-[34px] leading-[0.9] font-extrabold tracking-tight tabular-nums">
+                                {elo}
+                            </span>
+                            <div className="flex flex-col items-end gap-1.5 text-right">
+                                <span className="inline-flex items-center gap-1.5 text-[15px] font-extrabold">
+                                    <span
+                                        aria-hidden
+                                        className="size-3 rounded-[3px] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]"
+                                        style={{ background: PALIERS_ELO[situation.palier].teinte }}
+                                    />
+                                    {situation.libelle}
+                                </span>
+                                {situation.suivant && (
+                                    <span className="text-xs text-muted-foreground">
+                                        {`${situation.pointsAvantSuivant} points avant ${situation.suivant}`}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+
+                        <div data-echelle-elo className="grid grid-cols-5 gap-1">
+                            {PALIERS_ELO.map((p, i) => {
+                                const courant = i === situation.palier
+                                return (
+                                    <div key={p.nom} className="grid grid-cols-3 items-end gap-0.5">
+                                        {[0, 1, 2].map(r => {
+                                            const franchi = i < situation.palier || (courant && r <= situation.rang)
+                                            const estCourant = courant && r === situation.rang
+                                            return (
+                                                <span
+                                                    key={r}
+                                                    data-rang
+                                                    data-franchi={franchi || undefined}
+                                                    data-courant={estCourant || undefined}
+                                                    className={`block rounded-[2px] ${
+                                                        estCourant ? "h-3 shadow-[0_0_0_1.5px_var(--color-foreground)]" : "h-1.5"
+                                                    } ${franchi ? "" : "bg-muted"}`}
+                                                    style={franchi ? { background: p.teinte } : undefined}
+                                                />
+                                            )
+                                        })}
+                                        <span
+                                            data-palier-courant={courant || undefined}
+                                            className={`col-span-3 mt-1.5 truncate text-[11px] ${
+                                                courant ? "font-bold text-foreground" : "text-muted-foreground"
+                                            }`}
+                                        >
+                                            {p.nom}
+                                        </span>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </>
+                )}
             </CardContent>
         </Card>
     )
