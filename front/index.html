@@ -2,7 +2,15 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <!--
+      Le pictogramme de Tim. Le PNG d'abord pour Safari, qui lit mal les
+      favicons SVG ; les autres navigateurs retiennent le SVG, net a toutes les
+      tailles. L'icone d'ecran d'accueil a un fond blanc : iOS remplit la
+      transparence de noir.
+    -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Racket Fest</title>
   </head>
