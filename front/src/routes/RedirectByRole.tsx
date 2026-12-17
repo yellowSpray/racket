@@ -13,8 +13,13 @@ export function RedirectByRole() {
         return <Navigate to="/auth" replace />
     }
 
+    /*
+     * Le superadmin a toutes les routes admin : sans son propre cas, il
+     * tombait dans le defaut et repartait sur la page de connexion.
+     */
     switch (profile.role) {
         case "admin":
+        case "superadmin":
             return <Navigate to="/admin" replace />
         case "user":
             return <Navigate to="/user" replace />
