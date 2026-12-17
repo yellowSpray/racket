@@ -48,4 +48,14 @@ describe('RootLayout', () => {
         expect(main('/admin')).toContain('min-h-0')
         expect(main('/admin')).not.toContain('px-4')
     })
+
+    // L'onglet dit la page affichee, et suit la navigation.
+    it('donne a l\'onglet le nom de la page affichee', () => {
+        chemin.value = '/admin/draws'
+        const { rerender } = render(<RootLayout />)
+        expect(document.title).toBe('Tableaux · Racket Fest')
+        chemin.value = '/user/draws'
+        rerender(<RootLayout />)
+        expect(document.title).toBe('Tableaux · Joueur · Racket Fest')
+    })
 })
