@@ -143,11 +143,11 @@ describe('Header, barre pleine largeur', () => {
     expect(screen.queryByTestId('logo-name-placeholder')).not.toBeInTheDocument()
   })
 
-  // 32 px, la taille des pastilles du header et des entrees de menu.
-  it('pose le pictogramme a la taille des pastilles', () => {
+  // 28 px : a 32, la taille des pastilles, il pesait plus lourd que le nom.
+  it('pose le pictogramme un cran sous la taille des pastilles', () => {
     anonyme()
     const { container } = render(<Header />)
-    expect(container.querySelector('[data-marque-picto]')!.getAttribute('class')).toContain('size-8')
+    expect(container.querySelector('[data-marque-picto]')!.getAttribute('class')).toContain('size-7')
   })
 
   /*

@@ -78,7 +78,11 @@ export default function Header() {
                 aria-label="Racket Fest"
                 className={`flex shrink-0 items-center justify-center gap-2.5 lg:justify-start ${RAIL} ${RAIL_PADDING}`}
             >
-                <PictoDeLaMarque data-marque-picto className="size-8 shrink-0" />
+                {/*
+                  * 28 px et non 32 : a la taille des pastilles, il pesait plus
+                  * lourd que le nom a cote de lui. Demande de Tim le 17 decembre.
+                  */}
+                <PictoDeLaMarque data-marque-picto className="size-7 shrink-0" />
                 {/*
                   * Repliee, la colonne n'a la place que du pictogramme.
                   *
