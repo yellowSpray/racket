@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router"
 import { Button } from "@/components/ui/button"
 import { AvatarDuCompte, MenuDuCompte } from "@/components/shared/MenuDuCompte"
 import { BasculeDEspace } from "@/components/shared/BasculeDEspace"
+import { NomDeLaMarque, PictoDeLaMarque } from "@/components/shared/Marque"
 import { espaceAffiche, racineDeLEspace } from "@/lib/espace"
 import { useAuth } from "@/contexts/AuthContext"
 import { useHeaderActionsRegister, useHeaderHasActions } from "@/contexts/HeaderSlotContext"
@@ -77,15 +78,20 @@ export default function Header() {
                 aria-label="Racket Fest"
                 className={`flex shrink-0 items-center justify-center gap-2.5 lg:justify-start ${RAIL} ${RAIL_PADDING}`}
             >
-                <span
-                    data-testid="logo-icon-placeholder"
-                    className="size-8 shrink-0 rounded-lg bg-muted"
-                />
-                {/* Repliee, la colonne n'a la place que du pictogramme. */}
-                <span
-                    data-testid="logo-name-placeholder"
-                    className="hidden h-4 flex-1 rounded bg-muted lg:block"
-                />
+                <PictoDeLaMarque data-marque-picto className="size-8 shrink-0" />
+                {/*
+                  * Repliee, la colonne n'a la place que du pictogramme.
+                  *
+                  * 18 PX DE HAUT, mesures dans le harnais : 109 px de large
+                  * pour 123 disponibles, des capitales de 13.4 px, 42 % du
+                  * pictogramme. A 20 px il remplissait la colonne a 2 px pres.
+                  *
+                  * Le pixel de descente recentre les capitales sur le
+                  * pictogramme : la barre oblique plonge sous la ligne de base
+                  * et tire la boite vers le bas, les capitales tombaient a
+                  * 0.8 px au-dessus du centre.
+                  */}
+                <NomDeLaMarque data-marque-nom className="hidden h-[18px] w-auto shrink-0 translate-y-px lg:block" />
             </Link>
 
             {/*

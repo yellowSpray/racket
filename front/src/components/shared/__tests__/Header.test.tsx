@@ -132,11 +132,35 @@ describe('Header, barre pleine largeur', () => {
     expect(container.querySelector('header')!.className).toContain('pr-8')
   })
 
-  it('reserve un emplacement pour le pictogramme et un pour le nom', () => {
+  // Les deux rectangles gris en attente du logo ont laisse place au vrai.
+  it('porte le pictogramme et le nom de la marque', () => {
     anonyme()
     render(<Header />)
-    expect(screen.getByTestId('logo-icon-placeholder')).toBeInTheDocument()
-    expect(screen.getByTestId('logo-name-placeholder')).toBeInTheDocument()
+    const marque = screen.getByRole('link', { name: 'Racket Fest' })
+    expect(marque.querySelector('[data-marque-picto]')).toBeInTheDocument()
+    expect(marque.querySelector('[data-marque-nom]')).toBeInTheDocument()
+    expect(screen.queryByTestId('logo-icon-placeholder')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('logo-name-placeholder')).not.toBeInTheDocument()
+  })
+
+  // 32 px, la taille des pastilles du header et des entrees de menu.
+  it('pose le pictogramme a la taille des pastilles', () => {
+    anonyme()
+    const { container } = render(<Header />)
+    expect(container.querySelector('[data-marque-picto]')!.getAttribute('class')).toContain('size-8')
+  })
+
+  /*
+   * 18 px de haut et un pixel de descente : la barre oblique plonge sous la
+   * ligne de base, et sans ce pixel les capitales tombaient au-dessus du
+   * centre du pictogramme.
+   */
+  it('cale le nom sur le centre du pictogramme', () => {
+    anonyme()
+    const { container } = render(<Header />)
+    const nom = container.querySelector('[data-marque-nom]')!.getAttribute('class')!
+    expect(nom).toContain('h-[18px]')
+    expect(nom).toContain('translate-y-px')
   })
 
   /*
@@ -215,11 +239,11 @@ describe('Header, barre pleine largeur', () => {
    */
   it('replie le bloc de marque sur son pictogramme', () => {
     anonyme()
-    render(<Header />)
-    expect(screen.getByTestId('logo-icon-placeholder').className).not.toContain('hidden')
-    const nom = screen.getByTestId('logo-name-placeholder')
-    expect(nom.className).toContain('hidden')
-    expect(nom.className).toContain('lg:block')
+    const { container } = render(<Header />)
+    expect(container.querySelector('[data-marque-picto]')!.getAttribute('class')).not.toMatch(/(^| )hidden( |$)/)
+    const nom = container.querySelector('[data-marque-nom]')!.getAttribute('class')!
+    expect(nom).toMatch(/(^| )hidden( |$)/)
+    expect(nom).toContain('lg:block')
   })
 
   /*
