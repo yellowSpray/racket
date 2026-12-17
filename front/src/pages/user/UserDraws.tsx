@@ -8,7 +8,8 @@ import { useEffectiveRules } from "@/hooks/useEffectiveRules"
 import { DrawTable } from "@/components/admin/draws/DrawTable"
 import { TitreDeSerie } from "@/components/shared/TitreDeSerie"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { BLOC_DEFILANT } from "@/lib/scrollArea"
+import { BARRE_MASQUEE_TELEPHONE, BLOC_DEFILANT } from "@/lib/scrollArea"
+import { CONTENEUR_DES_TABLEAUX, GRILLE_DES_TABLEAUX } from "@/lib/grilleDesTableaux"
 
 /**
  * Les tableaux, cote joueur.
@@ -89,19 +90,26 @@ export function UserDraws() {
               * cesse alors d'etre bornee par la colonne et le tableau sort de
               * l'ecran sur un telephone. Meme correctif que `AdminDraws`.
               */}
+            {/*
+              * La grille de l'admin, voir `lib/grilleDesTableaux`, et la barre
+              * de defilement masquee sur telephone : on y defile au doigt, et
+              * la barre avec sa reserve prenait 12 px aux tableaux.
+              */}
             <ScrollArea
-                className={`flex-1 min-h-0 ${BLOC_DEFILANT}`}
+                className={`flex-1 min-h-0 ${BLOC_DEFILANT} ${BARRE_MASQUEE_TELEPHONE}`}
                 type="auto"
             >
-                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                    {groups.map(group => (
-                        <DrawTable
-                            key={group.id}
-                            group={group}
-                            matches={matchesByGroup.get(group.id) || []}
-                            scoringRules={scoring}
-                        />
-                    ))}
+                <div className={CONTENEUR_DES_TABLEAUX}>
+                    <div className={GRILLE_DES_TABLEAUX}>
+                        {groups.map(group => (
+                            <DrawTable
+                                key={group.id}
+                                group={group}
+                                matches={matchesByGroup.get(group.id) || []}
+                                scoringRules={scoring}
+                            />
+                        ))}
+                    </div>
                 </div>
             </ScrollArea>
         </div>

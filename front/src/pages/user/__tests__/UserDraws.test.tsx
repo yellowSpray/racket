@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { ReactNode } from 'react'
 import { UserDraws } from '../UserDraws'
+import { CONTENEUR_DES_TABLEAUX, GRILLE_DES_TABLEAUX } from '@/lib/grilleDesTableaux'
+import { BARRE_MASQUEE_TELEPHONE } from '@/lib/scrollArea'
 
 vi.mock('@/contexts/HeaderSlotContext', () => ({
     useHeaderSlot: (content: ReactNode) => content,
@@ -109,6 +111,25 @@ describe('UserDraws', () => {
     it('affiche les tableaux de la serie', () => {
         render(<UserDraws />)
         expect(screen.getByTestId('tableau')).toHaveTextContent('Box 1')
+    })
+
+    /*
+     * La meme grille que l'admin, par paliers sur la largeur de la colonne.
+     * Le joueur avait garde une, deux puis trois colonnes selon l'ecran.
+     */
+    it('range les tableaux dans la grille de l\'admin', () => {
+        render(<UserDraws />)
+        const grille = screen.getByTestId('tableau').parentElement!
+        expect(grille.className).toBe(GRILLE_DES_TABLEAUX)
+        expect(grille.parentElement!.className).toBe(CONTENEUR_DES_TABLEAUX)
+        expect(grille.className).not.toMatch(/(^| )(lg|xl):grid-cols/)
+    })
+
+    // On defile au doigt : la barre et sa reserve rendent 12 px aux tableaux.
+    it('masque la barre de defilement sur telephone, comme l\'admin', () => {
+        const { container } = render(<UserDraws />)
+        const zone = container.querySelector('[data-slot="scroll-area"]')!
+        for (const c of BARRE_MASQUEE_TELEPHONE.split(' ')) expect(zone.className).toContain(c)
     })
 
     it('dit quand il n\'y a aucun evenement', () => {
