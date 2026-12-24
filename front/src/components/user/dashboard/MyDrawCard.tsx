@@ -88,7 +88,7 @@ export function MyDrawCard({ myGroup, matches, myId, scoringRules, className = "
                         </ol>
 
                         <div className="-mx-1 overflow-x-auto px-1 pb-1">
-                            <DrawTable group={myGroup} matches={matchsDuBox} scoringRules={scoringRules} />
+                            <DrawTable group={myGroup} matches={matchsDuBox} scoringRules={scoringRules} afficherTelephone telephoneEnLien />
                         </div>
                     </>
                 )}

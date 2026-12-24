@@ -5,7 +5,9 @@ import type { Group } from '@/types/draw'
 import type { Match } from '@/types/match'
 
 vi.mock('@/components/admin/draws/DrawTable', () => ({
-    DrawTable: ({ group }: { group: Group }) => <div data-testid="tableau-complet">{group.group_name}</div>,
+    DrawTable: ({ group, afficherTelephone, telephoneEnLien }: { group: Group; afficherTelephone?: boolean; telephoneEnLien?: boolean }) => (
+        <div data-testid="tableau-complet" data-telephone={!!afficherTelephone} data-lien={!!telephoneEnLien}>{group.group_name}</div>
+    ),
 }))
 
 const joueurs = [['p1', 'Tim', 'Beeckman'], ['p2', 'Cyrille', 'Broeckmans'], ['p3', 'Laurent', 'Vanzeune']]
@@ -47,6 +49,12 @@ describe('MyDrawCard', () => {
         render(<MyDrawCard myGroup={groupe} matches={matchs} myId="p1" />)
         expect(screen.getByTestId('tableau-complet')).toHaveTextContent('Box 1')
         expect(screen.queryByRole('button', { name: /tableau/i })).not.toBeInTheDocument()
+    })
+
+    it('montre les numeros de son box, prets a etre appeles', () => {
+        render(<MyDrawCard myGroup={groupe} matches={matchs} myId="p1" />)
+        expect(screen.getByTestId('tableau-complet')).toHaveAttribute('data-telephone', 'true')
+        expect(screen.getByTestId('tableau-complet')).toHaveAttribute('data-lien', 'true')
     })
 
     // Le tableau garde sa largeur et defile au doigt dans sa boite, la page non.

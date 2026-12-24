@@ -108,6 +108,8 @@ export function UserDraws() {
                                 group={group}
                                 matches={matchesByGroup.get(group.id) || []}
                                 scoringRules={scoring}
+                                afficherTelephone
+                                telephoneEnLien
                             />
                         ))}
                     </div>

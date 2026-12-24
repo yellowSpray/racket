@@ -149,6 +149,22 @@ describe('EmbedDraws', () => {
         expect(conteneur.firstElementChild!.className).toBe(GRILLE_DU_CADRE_INTEGRE)
     })
 
+    // Site public, visiteur anonyme : meme si un numero arrivait jusqu'ici, il
+    // ne s'afficherait pas.
+    it('ne montre jamais le numero d un joueur', () => {
+        useEmbedDraws.mockReturnValue({
+            draws: { ...DRAWS, groups: [{ id: 'g1', group_name: 'Box 1', max_players: 6, players: [
+                { id: 'p1', first_name: 'Ann', last_name: 'Test', phone: '0470 12 34 56', power_ranking: 0 },
+            ] }] },
+            loading: false,
+            error: null,
+        })
+        const { container } = afficher()
+
+        expect(screen.getByText('Ann Test')).toBeInTheDocument()
+        expect(container.innerHTML).not.toContain('0470')
+    })
+
     it('charge avec un spinner seul, sans phrase', () => {
         useEmbedDraws.mockReturnValue({ draws: null, loading: true, error: null })
         const { container } = afficher()

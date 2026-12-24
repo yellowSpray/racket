@@ -251,8 +251,8 @@ describe('DrawTable', () => {
 
   /*
    * Cote admin, le numero revient sous le nom, sur demande de l'appelant.
-   * L'organisateur s'en sert pour joindre un joueur et l'exporte en PDF.
-   * Les pages joueur et l'integration publique ne le demandent pas.
+   * L'organisateur s'en sert pour joindre un joueur et l'exporte en PDF. Les
+   * pages joueur aussi, depuis le 24 decembre. Le cadre public, jamais.
    */
   describe('afficherTelephone', () => {
     const players = [
@@ -294,6 +294,23 @@ describe('DrawTable', () => {
       const ligne = container.querySelector('[data-telephone]')
       expect(ligne).toBeInTheDocument()
       expect(ligne!.textContent?.trim()).toBe('')
+    })
+
+    // Cote joueur, le numero s'appelle d'un doigt, espaces et points retires.
+    it('fait du numero un lien d appel quand l appelant le demande', () => {
+      render(<DrawTable group={makeGroup({ players, max_players: 2 })} afficherTelephone telephoneEnLien />)
+      const lien = screen.getByRole('link', { name: 'Appeler Bob Dupont au +32 470 12 34 56' })
+      expect(lien).toHaveAttribute('href', 'tel:+32470123456')
+      expect(lien).toHaveTextContent('+32 470 12 34 56')
+    })
+
+    it('laisse le numero en texte sans cette demande, et sans numero pas de lien', () => {
+      const { rerender } = render(<DrawTable group={makeGroup({ players, max_players: 2 })} afficherTelephone />)
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+
+      const sansNumero = [makePlayer({ id: 'p1', first_name: 'Alice', last_name: 'Martin', phone: '' })]
+      rerender(<DrawTable group={makeGroup({ players: sansNumero, max_players: 1 })} afficherTelephone telephoneEnLien />)
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
     })
 
     it('n\'ecrit rien sur une place libre', () => {

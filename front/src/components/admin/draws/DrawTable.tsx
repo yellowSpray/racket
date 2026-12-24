@@ -33,12 +33,14 @@ interface DrawTableProps {
      */
     onSelectPlayer?: (player: GroupPlayer) => void
     /**
-     * Ecrit le numero de chaque joueur sous son nom. Reserve a l'admin, qui
-     * s'en sert pour joindre un joueur et l'emporte dans l'export PDF.
-     * Omis ailleurs : un numero n'a rien a faire sur une page joueur ni sur
-     * un site public.
+     * Ecrit le numero de chaque joueur sous son nom. Pour l'admin, qui
+     * l'emporte dans l'export PDF, et depuis le 24 decembre pour un joueur
+     * connecte, qui doit pouvoir joindre ses adversaires. Jamais dans le cadre
+     * integre : un numero n'a rien a faire sur un site public.
      */
     afficherTelephone?: boolean
+    /** Fait du numero un lien d'appel. Omis cote admin, le numero reste du texte. */
+    telephoneEnLien?: boolean
 }
 
 /**
@@ -73,7 +75,7 @@ function Pastille({ ton, children }: { ton: "gagne" | "perdu" | "absence" | "non
 // Dernier recours si l'appelant n'a pas encore resolu de bareme.
 const DEFAULT_SCORING: ScoringSource = { score_points: [...DEFAULT_SCORE_POINTS] }
 
-export function DrawTable({ group, matches = [], scoringRules, displayMode = "score", playerAbsences, playerMovements, onSelectMatch, onSelectPlayer, afficherTelephone = false }: DrawTableProps) {
+export function DrawTable({ group, matches = [], scoringRules, displayMode = "score", playerAbsences, playerMovements, onSelectMatch, onSelectPlayer, afficherTelephone = false, telephoneEnLien = false }: DrawTableProps) {
 
     const players = useMemo(() => group.players || [], [group.players])
     const maxPlayers = group.max_players || 6
@@ -279,7 +281,15 @@ export function DrawTable({ group, matches = [], scoringRules, displayMode = "sc
                                           */}
                                         {afficherTelephone && (
                                             <span data-telephone className="whitespace-nowrap text-[10px] leading-tight font-normal tabular-nums text-muted-foreground">
-                                                {player.phone || " "}
+                                                {player.phone && telephoneEnLien ? (
+                                                    <a
+                                                        href={`tel:${player.phone.replace(/[^+\d]/g, "")}`}
+                                                        aria-label={`Appeler ${player.first_name} ${player.last_name} au ${player.phone}`}
+                                                        className="hover:text-foreground hover:underline"
+                                                    >
+                                                        {player.phone}
+                                                    </a>
+                                                ) : player.phone || " "}
                                             </span>
                                         )}
                                     </div>

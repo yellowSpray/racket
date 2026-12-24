@@ -53,7 +53,9 @@ vi.mock('@/hooks/useClubConfig', () => ({
 }))
 
 vi.mock('@/components/admin/draws/DrawTable', () => ({
-    DrawTable: ({ group }: { group: { group_name: string } }) => <div data-testid="tableau">{group.group_name}</div>,
+    DrawTable: ({ group, afficherTelephone, telephoneEnLien }: { group: { group_name: string }; afficherTelephone?: boolean; telephoneEnLien?: boolean }) => (
+        <div data-testid="tableau" data-telephone={!!afficherTelephone} data-lien={!!telephoneEnLien}>{group.group_name}</div>
+    ),
 }))
 
 describe('UserDraws', () => {
@@ -144,6 +146,14 @@ describe('UserDraws', () => {
     it('n\'utilise pas de tiret cadratin', () => {
         const { container } = render(<UserDraws />)
         expect(container.textContent).not.toContain('—')
+    })
+
+    // Connecte, un joueur doit pouvoir joindre ses adversaires.
+    it('montre les numeros, prets a etre appeles', () => {
+        render(<UserDraws />)
+        const tableau = screen.getByTestId('tableau')
+        expect(tableau).toHaveAttribute('data-telephone', 'true')
+        expect(tableau).toHaveAttribute('data-lien', 'true')
     })
 
     it('charge avec un spinner seul, a la place des tableaux', () => {
