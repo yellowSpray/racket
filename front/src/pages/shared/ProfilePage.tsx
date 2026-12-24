@@ -421,10 +421,10 @@ export function ProfilePage() {
                         </div>
 
                         <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={savingProfile}>
+                            <Button type="button" variant="outline" size="lg" onClick={() => setEditOpen(false)} disabled={savingProfile}>
                                 Annuler
                             </Button>
-                            <Button type="submit" disabled={savingProfile}>
+                            <Button type="submit" size="lg" disabled={savingProfile}>
                                 {savingProfile ? "Enregistrement..." : "Enregistrer"}
                             </Button>
                         </DialogFooter>
