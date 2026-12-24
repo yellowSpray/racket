@@ -6,8 +6,8 @@
  * plancher. Les deux pages montrent le meme `DrawTable` ; elles le rangent
  * desormais de la meme facon, et ne peuvent plus diverger.
  *
- * Le cadre integre, `EmbedDraws`, ne la prend pas : il vit dans le site d'un
- * club, centre, et son alignement est un chantier a part.
+ * Le cadre integre, `EmbedDraws`, partage les paliers mais pas les pistes : voir
+ * `GRILLE_DU_CADRE_INTEGRE` plus bas.
  *
  * DES PISTES A LA TAILLE D'UN TABLEAU, et autant que la colonne en porte.
  *
@@ -48,3 +48,22 @@ export const CONTENEUR_DES_TABLEAUX = "@container/tableaux"
 
 export const GRILLE_DES_TABLEAUX =
     "grid gap-6 grid-cols-[minmax(min(100%,519px),1fr)] @min-[1062px]/tableaux:grid-cols-[repeat(2,minmax(519px,1fr))] @min-[1605px]/tableaux:grid-cols-[repeat(3,minmax(519px,1fr))] @min-[2148px]/tableaux:grid-cols-[repeat(4,minmax(519px,1fr))]"
+
+/**
+ * La grille du cadre integre, decidee le 24 decembre.
+ *
+ * Le cadre se pose sur n'importe quel site public, sans connaitre la largeur
+ * qu'on lui donne. Il compte donc ses colonnes comme l'admin, sur sa propre
+ * largeur, mais **plafonne chaque tableau a 700 px** : sur un site de 1000 px,
+ * un tableau seul en `1fr` s'etirait d'un bord a l'autre, pour des cases qui
+ * portent trois caracteres.
+ *
+ * Le plafond est aussi ce qui permet de centrer. Des pistes en `1fr` prennent
+ * toute la place et rendent `justify-center` sans effet ; or tout est centre
+ * dans le cadre, le logo du club, le titre, la navigation entre series.
+ *
+ * La gouttiere est a 16 et non 24, le cadre n'a pas les marges d'une page. Les
+ * seuils restent ceux de l'admin : ils comptent 24, donc ils passent a 16.
+ */
+export const GRILLE_DU_CADRE_INTEGRE =
+    "grid justify-center gap-4 grid-cols-[minmax(min(100%,519px),700px)] @min-[1062px]/tableaux:grid-cols-[repeat(2,minmax(519px,700px))] @min-[1605px]/tableaux:grid-cols-[repeat(3,minmax(519px,700px))] @min-[2148px]/tableaux:grid-cols-[repeat(4,minmax(519px,700px))]"

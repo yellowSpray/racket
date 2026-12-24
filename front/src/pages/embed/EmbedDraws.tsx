@@ -5,6 +5,7 @@ import { DrawTable } from "@/components/admin/draws/DrawTable"
 import { sortGroupsByName } from "@/lib/utils"
 import { sortPlayersByEarliestDates } from "@/lib/matchScheduler"
 import { publishEmbedHeight } from "@/lib/embedHeight"
+import { CONTENEUR_DES_TABLEAUX, GRILLE_DU_CADRE_INTEGRE } from "@/lib/grilleDesTableaux"
 
 /**
  * Tableaux d'une serie, affiches dans un cadre sur le site d'un club.
@@ -188,40 +189,32 @@ export function EmbedDraws() {
                 </p>
             ) : (
                 /*
-                 * Les memes paliers que l'ecran des tableaux, et pour la meme
-                 * raison : un tableau de box a une taille juste, 532 px, et
-                 * au-dela il en faut plus, pas des plus gros. Les deux pages
-                 * rendent le meme composant, elles doivent le poser pareil,
-                 * sans quoi comparer les deux fait croire a un defaut.
-                 *
-                 * La gouttiere reste a 16 et non 24 : le cadre est enchasse
-                 * dans le site d'un club, il n'a pas les marges d'une page.
-                 *
-                 * `justify-center` et non `justify-start` comme l'ecran admin :
-                 * ici tout est centre, le logo du club, le titre de la serie, la
-                 * navigation entre series. Des tableaux colles a gauche sous un
-                 * en-tete centre se lisent comme un defaut d'alignement.
+                 * Les paliers de l'admin, un tableau plafonne et le tout
+                 * centre : voir `GRILLE_DU_CADRE_INTEGRE`. Le conteneur
+                 * enveloppe la grille, qui le mesure lui, et non la fenetre.
                  */
-                <div className="grid justify-center gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,519px),532px))]">
-                    {groups.map(group => {
-                        const groupMatches = draws.matches.filter(m => m.group_id === group.id)
-                        /*
-                         * Meme tri que la page des tableaux : les lettres A a F
-                         * suivent les premieres dates de match, pas l'ordre
-                         * alphabetique. Sans cela, un joueur n'occupe pas la
-                         * meme ligne ici et dans l'application.
-                         */
-                        const sorted = sortPlayersByEarliestDates(group, groupMatches)
-                        return (
-                            <DrawTable
-                                key={group.id}
-                                group={sorted}
-                                matches={groupMatches}
-                                scoringRules={bareme}
-                                displayMode="score"
-                            />
-                        )
-                    })}
+                <div className={CONTENEUR_DES_TABLEAUX}>
+                    <div className={GRILLE_DU_CADRE_INTEGRE}>
+                        {groups.map(group => {
+                            const groupMatches = draws.matches.filter(m => m.group_id === group.id)
+                            /*
+                             * Meme tri que la page des tableaux : les lettres A a F
+                             * suivent les premieres dates de match, pas l'ordre
+                             * alphabetique. Sans cela, un joueur n'occupe pas la
+                             * meme ligne ici et dans l'application.
+                             */
+                            const sorted = sortPlayersByEarliestDates(group, groupMatches)
+                            return (
+                                <DrawTable
+                                    key={group.id}
+                                    group={sorted}
+                                    matches={groupMatches}
+                                    scoringRules={bareme}
+                                    displayMode="score"
+                                />
+                            )
+                        })}
+                    </div>
                 </div>
             )}
 

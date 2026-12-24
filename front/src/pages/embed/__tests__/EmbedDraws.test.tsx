@@ -16,6 +16,7 @@ vi.mock('@/hooks/useEmbedDraws', () => ({ useEmbedDraws }))
 vi.mock('@/lib/embedHeight', () => ({ publishEmbedHeight }))
 
 import { EmbedDraws } from '../EmbedDraws'
+import { CONTENEUR_DES_TABLEAUX, GRILLE_DU_CADRE_INTEGRE } from '@/lib/grilleDesTableaux'
 
 const TOKEN = '864bc9e6-0590-4770-8a36-3de2176bc5ef'
 
@@ -132,6 +133,20 @@ describe('EmbedDraws', () => {
 
         expect(coque.className).toContain('p-3')
         expect(coque.className).toContain('sm:p-6')
+    })
+
+    it('range les tableaux dans la grille du cadre, mesuree sur sa propre largeur', () => {
+        useEmbedDraws.mockReturnValue({
+            draws: { ...DRAWS, groups: [{ id: 'g1', group_name: 'Box 1', max_players: 6, players: [] }] },
+            loading: false,
+            error: null,
+        })
+        const { container } = afficher()
+
+        const conteneur = container.getElementsByClassName(CONTENEUR_DES_TABLEAUX)[0]
+
+        expect(conteneur).toBeDefined()
+        expect(conteneur.firstElementChild!.className).toBe(GRILLE_DU_CADRE_INTEGRE)
     })
 
     it('annonce la hauteur marges comprises', () => {
