@@ -82,10 +82,10 @@ export function InviteMemberDialog({ open, onOpenChange, onConfirm, loading }: I
                 </div>
 
                 <DialogFooter>
-                    <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={loading}>
+                    <Button variant="outline" size="lg" onClick={() => handleOpenChange(false)} disabled={loading}>
                         Annuler
                     </Button>
-                    <Button onClick={handleSubmit} disabled={loading || !email.trim()}>
+                    <Button size="lg" onClick={handleSubmit} disabled={loading || !email.trim()}>
                         {loading ? "Envoi..." : "Envoyer"}
                     </Button>
                 </DialogFooter>

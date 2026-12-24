@@ -97,10 +97,10 @@ export function VisitorRequestDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" size="lg" onClick={() => onOpenChange(false)}>
             Annuler
           </Button>
-          <Button onClick={handleSubmit} disabled={loading}>
+          <Button size="lg" onClick={handleSubmit} disabled={loading}>
             Envoyer la demande
           </Button>
         </DialogFooter>

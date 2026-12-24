@@ -90,7 +90,6 @@ describe('ProfilePage, le mot de passe', () => {
         expect(saveProfileChanges).not.toHaveBeenCalled()
     })
 
-    // Sans `size`, un bouton n'a ni hauteur ni marge interieure.
     it('donne aux deux boutons la taille des autres fenetres d edition', async () => {
         await ouvrir()
         for (const nom of ['Annuler', 'Enregistrer']) {

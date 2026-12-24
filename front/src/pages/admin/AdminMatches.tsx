@@ -317,7 +317,7 @@ export function AdminMatches() {
                         <p className="text-gray-500 mt-2">
                             Il faut au moins 2 joueurs par groupe pour générer les matchs
                         </p>
-                        <Button className="mt-4" variant="outline" onClick={() => navigate("/admin/settings")}>
+                        <Button className="mt-4" variant="outline" size="lg" onClick={() => navigate("/admin/settings")}>
                             <Settings01Icon className="mr-2 h-4 w-4" />
                             Aller aux paramètres
                         </Button>
@@ -330,7 +330,7 @@ export function AdminMatches() {
                             {matchCount} matchs à programmer sur {slotInfo?.total} créneaux disponibles
                             ({slotInfo?.datesCount} jour{(slotInfo?.datesCount || 0) > 1 ? 's' : ''} × {slotInfo?.slotsPerDay} créneaux × {slotInfo?.courtsCount} terrain{(slotInfo?.courtsCount || 0) > 1 ? 's' : ''})
                         </p>
-                        <Button className="mt-4" variant="outline" onClick={() => navigate("/admin/settings")}>
+                        <Button className="mt-4" variant="outline" size="lg" onClick={() => navigate("/admin/settings")}>
                             <Settings01Icon className="mr-2 h-4 w-4" />
                             Aller aux paramètres
                         </Button>

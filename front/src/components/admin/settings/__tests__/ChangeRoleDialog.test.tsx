@@ -78,4 +78,11 @@ describe('ChangeRoleDialog', () => {
         render(<ChangeRoleDialog {...defaultProps} />)
         expect(screen.getByRole('dialog')).toHaveClass('grid-cols-[minmax(0,1fr)]', 'max-h-[calc(100dvh-2rem)]', 'overflow-y-auto')
     })
+
+    it('donne aux deux boutons la taille des autres fenetres d edition', () => {
+        render(<ChangeRoleDialog {...defaultProps} />)
+        for (const nom of ['Annuler', 'Confirmer']) {
+            expect(screen.getByRole('button', { name: nom })).toHaveClass('h-10', 'px-6')
+        }
+    })
 })

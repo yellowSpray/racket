@@ -77,10 +77,10 @@ export function ChangeRoleDialog({ open, onOpenChange, member, onConfirm, loadin
                 </div>
 
                 <DialogFooter>
-                    <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
+                    <Button variant="outline" size="lg" onClick={() => onOpenChange(false)} disabled={loading}>
                         Annuler
                     </Button>
-                    <Button onClick={() => onConfirm(selectedRole)} disabled={loading}>
+                    <Button size="lg" onClick={() => onConfirm(selectedRole)} disabled={loading}>
                         {loading ? "Modification..." : "Confirmer"}
                     </Button>
                 </DialogFooter>

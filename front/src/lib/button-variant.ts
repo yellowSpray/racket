@@ -29,9 +29,13 @@ export const buttonVariants = cva(
         iconSm: "size-8"
       },
     },
+    // Un lien vit dans une ligne de texte : sans taille demandee, il en garde la hauteur.
+    compoundVariants: [
+      { variant: "link", size: "default", className: "h-auto p-0 has-[>svg]:px-0" },
+    ],
     defaultVariants: {
       variant: "default",
-      // size: "default",
+      size: "default",
     },
   }
 )

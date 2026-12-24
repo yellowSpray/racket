@@ -138,4 +138,11 @@ describe('VisitorRequestDialog', () => {
     render(<VisitorRequestDialog {...defaultProps} event={null} />)
     expect(screen.queryByText('Tournoi de Printemps')).not.toBeInTheDocument()
   })
+
+  it('donne aux deux boutons la taille des autres fenetres d edition', () => {
+    render(<VisitorRequestDialog {...defaultProps} />)
+    for (const nom of ['Annuler', 'Envoyer la demande']) {
+      expect(screen.getByRole('button', { name: nom })).toHaveClass('h-10', 'px-6')
+    }
+  })
 })
