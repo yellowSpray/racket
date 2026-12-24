@@ -30,7 +30,6 @@ describe('titreDeLaPage', () => {
     ['/user', 'Racket Fest - Accueil'],
     ['/user/draws', 'Racket Fest - Tableaux'],
     ['/user/discover', 'Racket Fest - Découvrir'],
-    ['/user/rankings', 'Racket Fest - Classement'],
     ['/user/messages', 'Racket Fest - Messages'],
     ['/user/settings', 'Racket Fest - Paramètres'],
     ['/user/profile', 'Racket Fest - Mon profil'],

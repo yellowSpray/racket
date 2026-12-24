@@ -10,7 +10,6 @@ const Auth = lazy(() => import("@/pages/auth/AuthPage"))
 const UserPage = lazy(() => import("@/pages/user/UserPage"))
 const UserDashboard = lazy(() => import("@/pages/user/UserDashboard").then(m => ({ default: m.UserDashboard })))
 const UserDraws = lazy(() => import("@/pages/user/UserDraws").then(m => ({ default: m.UserDraws })))
-const UserRankings = lazy(() => import("@/pages/user/UserRankings").then(m => ({ default: m.UserRankings })))
 const UserMessages = lazy(() => import("@/pages/user/UserMessages").then(m => ({ default: m.UserMessages })))
 const UserSettings = lazy(() => import("@/pages/user/UserSettings").then(m => ({ default: m.UserSettings })))
 const UserDiscover = lazy(() => import("@/pages/user/UserDiscover").then(m => ({ default: m.UserDiscover })))
@@ -59,7 +58,6 @@ const router = createBrowserRouter([
                         children: [
                             { path: "", element: withSuspense(UserDashboard) },
                             { path: "draws", element: withSuspense(UserDraws) },
-                            { path: "rankings", element: withSuspense(UserRankings) },
                             { path: "discover", element: withSuspense(UserDiscover) },
                             { path: "messages", element: withSuspense(UserMessages) },
                             { path: "settings", element: withSuspense(UserSettings) },

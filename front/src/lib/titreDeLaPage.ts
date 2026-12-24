@@ -37,7 +37,6 @@ const JOUEUR: Record<string, string> = {
     "": "Accueil",
     draws: "Tableaux",
     discover: "Découvrir",
-    rankings: "Classement",
     messages: "Messages",
     settings: "Paramètres",
     profile: "Mon profil",
