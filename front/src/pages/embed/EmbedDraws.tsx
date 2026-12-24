@@ -5,6 +5,7 @@ import { DrawTable } from "@/components/admin/draws/DrawTable"
 import { sortGroupsByName } from "@/lib/utils"
 import { sortPlayersByEarliestDates } from "@/lib/matchScheduler"
 import { publishEmbedHeight } from "@/lib/embedHeight"
+import { ChargementDuCadre } from "./ChargementDuCadre"
 import { CONTENEUR_DES_TABLEAUX, GRILLE_DU_CADRE_INTEGRE } from "@/lib/grilleDesTableaux"
 
 /**
@@ -110,13 +111,7 @@ export function EmbedDraws() {
         })
     }, [draws])
 
-    if (loading) {
-        return (
-            <div ref={shell} className="bg-white p-6 text-sm text-muted-foreground">
-                Chargement des tableaux...
-            </div>
-        )
-    }
+    if (loading) return <ChargementDuCadre ref={shell} />
 
     if (error || !draws) {
         return (

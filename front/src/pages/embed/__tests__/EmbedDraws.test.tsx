@@ -149,6 +149,14 @@ describe('EmbedDraws', () => {
         expect(conteneur.firstElementChild!.className).toBe(GRILLE_DU_CADRE_INTEGRE)
     })
 
+    it('charge avec un spinner seul, sans phrase', () => {
+        useEmbedDraws.mockReturnValue({ draws: null, loading: true, error: null })
+        const { container } = afficher()
+
+        expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
+        expect(container.textContent).toBe('')
+    })
+
     it('annonce la hauteur marges comprises', () => {
         /*
          * `contentRect` d'un ResizeObserver decrit la boite de contenu : il

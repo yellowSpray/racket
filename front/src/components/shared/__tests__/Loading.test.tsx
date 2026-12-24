@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import Loading from '../Loading'
 
 describe('Loading', () => {
@@ -28,5 +28,22 @@ describe('Loading', () => {
     const { container } = render(<Loading />)
     const skeletons = container.querySelectorAll('[data-slot="skeleton"]')
     expect(skeletons.length).toBeGreaterThan(0)
+  })
+})
+
+/*
+ * Le meme ecran sert a l'authentification et au chargement des pages. Sur le
+ * site d'un club, il montrait la coquille de l'application, en-tete et barre
+ * laterale, avant les tableaux.
+ */
+describe('Loading, dans le cadre integre', () => {
+  afterEach(() => window.history.pushState({}, '', '/'))
+
+  it('montre le spinner du cadre, pas la coquille de l application', () => {
+    window.history.pushState({}, '', '/embed/tableaux/jeton')
+    const { container } = render(<Loading />)
+
+    expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
+    expect(container.querySelector('[data-slot="skeleton"]')).toBeNull()
   })
 })
