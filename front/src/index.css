@@ -129,10 +129,15 @@
   --spacing: 0.25rem;
 }
 
+/*
+ * `dvh` suit la barre d'adresse d'un telephone, `vh` l'ignore : la page
+ * depassait l'ecran de cette hauteur et defilait derriere ses propres zones.
+ */
 #root {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
 }
 
 /*

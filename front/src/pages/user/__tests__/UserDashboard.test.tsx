@@ -64,6 +64,21 @@ describe('UserDashboard', () => {
         }
     })
 
+    /*
+     * Tim, le 25 decembre : les ecrans se font defiler au doigt, sans barre.
+     * `relative` retient les textes `sr-only`, places en absolu : sans lui ils
+     * sortaient de l'ecran, allongeaient le document et lui donnaient une
+     * seconde barre.
+     */
+    it('fait defiler chaque ecran au doigt, sans barre, et y retient ses textes caches', () => {
+        render(<UserDashboard />)
+        for (const ecran of screen.getAllByRole('region')) {
+            for (const c of ['[scrollbar-width:none]', '[&::-webkit-scrollbar]:hidden', 'relative']) {
+                expect(ecran.className).toContain(c)
+            }
+        }
+    })
+
     it('n\'utilise plus la grille fixe de 28 colonnes', () => {
         const { container } = render(<UserDashboard />)
         expect(container.querySelector('.grid-cols-28')).toBeNull()

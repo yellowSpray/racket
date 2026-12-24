@@ -21,8 +21,13 @@ const ECRANS = ["Ce soir", "Mon box", "Mes chiffres"] as const
  * s'aimante a gauche et defile en hauteur ; `pb-4` laisse respirer la derniere
  * dalle au-dessus des onglets. Au-dessus de 1024 px, il redevient une colonne
  * de la grille, qui defile avec la page.
+ *
+ * Il defile au doigt, sans barre, a la demande de Tim le 25 decembre. Et il est
+ * `relative` pour retenir les textes `sr-only`, places en absolu : ils
+ * sortaient de l'ecran, allongeaient le document d'une centaine de pixels et
+ * faisaient defiler la page entiere derriere les dalles.
  */
-const ECRAN = "flex w-full shrink-0 snap-start flex-col gap-4 overflow-y-auto pb-4 lg:w-auto lg:overflow-visible lg:pb-0"
+const ECRAN = "relative flex w-full shrink-0 snap-start flex-col gap-4 overflow-y-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:w-auto lg:overflow-visible lg:pb-0"
 
 export function UserDashboard() {
     const { profile } = useAuth()
