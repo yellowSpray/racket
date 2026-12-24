@@ -21,6 +21,14 @@ describe('ChargementDuCadre', () => {
         expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
     })
 
+    it('dessine un anneau, un quart fonce sur un cercle clair', () => {
+        render(<ChargementDuCadre />)
+
+        const anneau = screen.getByRole('status')
+        expect(anneau.querySelector('circle')).toHaveClass('stroke-border')
+        expect(anneau.querySelector('path')).toHaveClass('stroke-muted-foreground')
+    })
+
     it('garde la hauteur du cadre, et centre dans ses 800 premiers pixels', () => {
         const { container } = render(<ChargementDuCadre />)
 
