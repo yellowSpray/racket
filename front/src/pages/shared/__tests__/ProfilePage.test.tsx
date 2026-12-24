@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import type { ReactNode } from 'react'
 
 const { saveProfileChanges, refreshProfile, toastSuccess } = vi.hoisted(() => ({
     saveProfileChanges: vi.fn(),
@@ -14,6 +15,10 @@ vi.mock('@/hooks/useClub', () => ({ useClubs: () => ({ clubs: [] }) }))
 const profil = { id: 'p1', club_id: 'c1', first_name: 'Ann', last_name: 'Test', email: 'ann@example.com', phone: '', role: 'user' }
 vi.mock('@/contexts/AuthContext', () => ({
     useAuth: () => ({ profile: profil, refreshProfile }),
+}))
+
+vi.mock('@/contexts/HeaderSlotContext', () => ({
+    useHeaderSlot: (content: ReactNode) => content,
 }))
 
 vi.mock('@/lib/supabaseClient', () => {
@@ -35,9 +40,8 @@ describe('ProfilePage, le mot de passe', () => {
     })
 
     async function ouvrir() {
-        const { container } = render(<ProfilePage />)
-        await waitFor(() => expect(screen.getByText('Mon profil')).toBeInTheDocument())
-        fireEvent.click(container.querySelector('[data-slot="card"] button')!)
+        render(<ProfilePage />)
+        fireEvent.click(await screen.findByRole('button', { name: 'Modifier mes informations' }))
         await screen.findByText('Modifier le profil')
     }
     const saisir = (nom: string, valeur: string) =>
@@ -105,5 +109,49 @@ describe('ProfilePage, le mot de passe', () => {
             expect(champ.closest('form')).not.toBeNull()
         }
         expect(screen.getByLabelText('Email')).toHaveAttribute('autocomplete', 'email')
+    })
+})
+
+/*
+ * La grille de 12 colonnes valait a toutes les tailles : a 375 px, la carte
+ * des disponibilites recouvrait le crayon des informations.
+ */
+describe('ProfilePage, la mise en page', () => {
+    async function poser() {
+        const { container } = render(<ProfilePage />)
+        await screen.findByText('Mon profil')
+        return container
+    }
+
+    it('empile les cartes, puis les range d apres la largeur de la colonne', async () => {
+        const container = await poser()
+
+        const conteneur = container.getElementsByClassName('@container/profil')[0]
+        expect(conteneur).toHaveClass('overflow-y-auto')
+        expect(conteneur.firstElementChild).toHaveClass(
+            'grid-cols-[minmax(0,1fr)]',
+            '@min-[56rem]/profil:grid-cols-[320px_minmax(0,1fr)]',
+            '@min-[80rem]/profil:grid-cols-[340px_minmax(0,1fr)_340px]',
+        )
+        // Une colonne fixee sans palier ferait revenir le chevauchement.
+        for (const carte of container.querySelectorAll('[data-slot="card"]')) {
+            expect(carte.className).not.toMatch(/(^|\s)(col|row)-(start|span)-/)
+        }
+    })
+
+    it('garde des jours de 40 px de haut et borne le calendrier', async () => {
+        const container = await poser()
+
+        const calendrier = container.querySelector('[data-slot="calendar-grid"]')!.parentElement!
+        expect(calendrier).toHaveClass('max-w-[480px]', '[&_[data-slot=calendar-grid]_button]:h-10')
+    })
+
+    it('nomme le bouton des disponibilites selon ce qu il fait', async () => {
+        await poser()
+        fireEvent.click(screen.getByRole('button', { name: 'Modifier mes disponibilités' }))
+
+        expect(screen.getByRole('button', { name: 'Enregistrer mes disponibilités' })).toBeInTheDocument()
+        expect(screen.getByLabelText('Arrivée')).toHaveAttribute('type', 'time')
+        expect(screen.getByLabelText('Départ')).toHaveAttribute('type', 'time')
     })
 })

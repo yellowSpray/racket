@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { MultiDateCalendar } from "@/components/ui/multi-date-calendar"
 import { UserAccountIcon, Mail01Icon, SmartPhone01Icon, Calendar03Icon, Notification03Icon, PencilEdit01Icon, Location01Icon, FloppyDiskIcon } from "hugeicons-react"
 import { useClubs } from "@/hooks/useClub"
+import { useHeaderSlot } from "@/contexts/HeaderSlotContext"
+import { TUILE, TUILE_RETRAIT } from "@/components/admin/dashboard/tuile"
 import { supabase } from "@/lib/supabaseClient"
 import { saveProfileChanges } from "@/lib/saveProfileChanges"
 import { DIALOGUE } from "@/lib/dialogue"
@@ -39,6 +41,38 @@ interface EditForm {
     address: string
     newPassword: string
     confirmPassword: string
+}
+
+/*
+ * Le calendrier remplit sa carte jusqu'a 480 px : plus large, les jours
+ * s'eloignent les uns des autres et la semaine ne se lit plus d'un trait. Sous
+ * 34rem de carte il perd son cadre et resserre ses ecarts, pour des jours de
+ * 40 px de haut sous le doigt.
+ */
+const CALENDRIER =
+    "w-full max-w-[480px] border-0 p-0 [&_.grid]:gap-1 [&_[data-slot=calendar-grid]]:gap-1 [&_[data-slot=calendar-grid]_button]:h-10 " +
+    "@min-[34rem]/dispos:border @min-[34rem]/dispos:p-4"
+
+function Coordonnee({ icone: Icone, children }: { icone: typeof Mail01Icon; children: React.ReactNode }) {
+    return (
+        <div className="flex items-start gap-2 text-sm">
+            <Icone size={14} className="mt-[3px] shrink-0 text-muted-foreground" />
+            <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+        </div>
+    )
+}
+
+/** 16 px sur telephone : en dessous, iOS zoome sur la page des qu'on y touche. */
+function Horaire({ libelle, valeur, edition, onChange }: { libelle: string; valeur: string; edition: boolean; onChange: (v: string) => void }) {
+    return (
+        <label className="flex min-w-0 flex-col gap-0.5 rounded-md border bg-background px-3 py-2">
+            <span className="text-xs text-muted-foreground">{libelle}</span>
+            {edition
+                ? <input type="time" value={valeur} onChange={e => onChange(e.target.value)} className="h-6 w-full min-w-0 bg-transparent text-base outline-none sm:text-sm" />
+                : <span className="flex h-6 items-center text-base sm:text-sm">{valeur || "-- : --"}</span>
+            }
+        </label>
+    )
 }
 
 export function ProfilePage() {
@@ -226,147 +260,158 @@ export function ProfilePage() {
     useEffect(() => { fetchSports() }, [fetchSports])
     useEffect(() => { fetchAvailability() }, [fetchAvailability])
 
+    const titre = useHeaderSlot(<h3 className="text-lg font-semibold">Mon profil</h3>)
+
     if (!profile) return null
 
     return (
-        <div className="flex flex-col h-full min-h-0 gap-5">
-            <h3 className="text-lg font-semibold">Mon profil</h3>
+        <>
+            {titre}
+            {/*
+              * DES DALLES QUI S'EMPILENT, puis se rangent quand la colonne le
+              * permet. La grille de 12 colonnes et 16 rangees valait a toutes
+              * les tailles : a 375 px la carte des informations faisait 100 px
+              * et la voisine recouvrait son crayon.
+              *
+              *   colonne < 56rem   une colonne : qui je suis, quand je joue,
+              *                     ce que je recois
+              *   >= 56rem          320 px pour les informations, le reste a
+              *                     droite
+              *   >= 80rem          trois colonnes 340 | 1fr | 340, le seuil et
+              *                     les cotes de l'accueil joueur
+              *
+              * Container query et non `lg:` : la page sert aux deux espaces, et
+              * la largeur qui compte est celle de la colonne de contenu.
+              */}
+            <div className="@container/profil min-h-0 flex-1 overflow-y-auto pb-4 [scrollbar-width:none] sm:pb-0 sm:[scrollbar-width:auto]">
+                <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 @min-[56rem]/profil:grid-cols-[320px_minmax(0,1fr)] @min-[80rem]/profil:grid-cols-[340px_minmax(0,1fr)_340px]">
 
-            <div className="flex-1 min-h-0 grid grid-cols-12 grid-rows-16 gap-5">
-
-                {/* Informations personnelles */}
-                <Card className="col-start-1 col-span-4 row-start-1 row-span-16 flex flex-col">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-sm">
-                            <UserAccountIcon size={16} className="text-foreground" />
-                            Informations personnelles
-                            <Button variant="icon" size="icon" className="ml-auto" onClick={openEdit}>
-                                <PencilEdit01Icon size={15} strokeWidth={2} />
-                            </Button>
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex flex-col items-center gap-5">
-                        <Avatar className="w-20 h-20">
-                            <AvatarImage
-                                src={profile.avatar_url || "https://github.com/shadcn.png"}
-                                alt={`${profile.first_name} ${profile.last_name}`}
-                            />
-                        </Avatar>
-                        <div className="w-full space-y-4">
-                            <div>
-                                <p className="text-base font-bold text-center">
-                                    {profile.first_name} {profile.last_name}
-                                </p>
-                                <div className="flex items-center justify-center gap-2 mt-2 flex-wrap">
-                                    <Badge variant="member">
-                                        {roleLabels[profile.role] ?? profile.role}
-                                    </Badge>
-                                    {club && (
-                                        <Badge variant="default">{club.club_name}</Badge>
-                                    )}
-                                    {sports.map(sport => (
-                                        <Badge key={sport} variant="visitor">{sport}</Badge>
-                                    ))}
-                                </div>
-                            </div>
-                            <div className="space-y-2.5 pt-2 border-t">
-                                <div className="flex items-center gap-2 text-sm">
-                                    <Mail01Icon size={14} className="text-muted-foreground shrink-0" />
-                                    <span className="truncate">{profile.email}</span>
-                                </div>
-                                {profile.phone && (
-                                    <div className="flex items-center gap-2 text-sm">
-                                        <SmartPhone01Icon size={14} className="text-muted-foreground shrink-0" />
-                                        <span>{profile.phone}</span>
+                    {/* Informations personnelles */}
+                    <Card className={`${TUILE} @container/identite gap-4 @min-[56rem]/profil:row-span-2 @min-[80rem]/profil:row-span-1`}>
+                        <CardHeader className={TUILE_RETRAIT}>
+                            <CardTitle className="flex items-center gap-2 text-sm">
+                                <UserAccountIcon size={16} className="text-foreground" />
+                                Informations personnelles
+                                <Button variant="icon" size="icon" className="ml-auto" onClick={openEdit} aria-label="Modifier mes informations">
+                                    <PencilEdit01Icon size={15} strokeWidth={2} />
+                                </Button>
+                            </CardTitle>
+                        </CardHeader>
+                        {/*
+                          * Le portrait a cote du nom tant que la carte est large
+                          * ou l'ecran petit : centre au-dessus, il poussait les
+                          * coordonnees sous la ligne de flottaison. Il ne se
+                          * centre que dans la colonne etroite du bureau.
+                          */}
+                        <CardContent className={`${TUILE_RETRAIT} flex flex-col gap-4 @min-[36rem]/identite:flex-row @min-[36rem]/identite:items-center @min-[36rem]/identite:gap-8`}>
+                            <div className="flex min-w-0 items-center gap-4 @min-[56rem]/profil:flex-col @min-[56rem]/profil:text-center">
+                                <Avatar className="size-16 @min-[56rem]/profil:size-20">
+                                    <AvatarImage
+                                        src={profile.avatar_url || "https://github.com/shadcn.png"}
+                                        alt={`${profile.first_name} ${profile.last_name}`}
+                                    />
+                                </Avatar>
+                                <div className="min-w-0">
+                                    <p className="text-base font-bold break-words">
+                                        {profile.first_name} {profile.last_name}
+                                    </p>
+                                    <div className="mt-2 flex flex-wrap items-center gap-1.5 @min-[56rem]/profil:justify-center">
+                                        <Badge variant="member">
+                                            {roleLabels[profile.role] ?? profile.role}
+                                        </Badge>
+                                        {club && (
+                                            <Badge variant="default">{club.club_name}</Badge>
+                                        )}
+                                        {sports.map(sport => (
+                                            <Badge key={sport} variant="visitor">{sport}</Badge>
+                                        ))}
                                     </div>
-                                )}
-                                {profile.address && (
-                                    <div className="flex items-center gap-2 text-sm">
-                                        <Location01Icon size={14} className="text-muted-foreground shrink-0" />
-                                        <span>{profile.address}</span>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {/* Disponibilités */}
-                <Card className="col-start-5 col-span-8 row-start-1 row-span-10 flex flex-col">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-sm">
-                            <Calendar03Icon size={16} className="text-foreground" />
-                            Disponibilités
-                            <Button
-                                variant="icon"
-                                size="icon"
-                                className="ml-auto"
-                                onClick={isEditingAvailability ? saveAvailability : () => setIsEditingAvailability(true)}
-                                disabled={savingAvailability}
-                            >
-                                {isEditingAvailability
-                                    ? <FloppyDiskIcon size={15} strokeWidth={2} />
-                                    : <PencilEdit01Icon size={15} strokeWidth={2} />
-                                }
-                            </Button>
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex-1 min-h-0 grid grid-cols-8 gap-5">
-                        {/* Horaires — 3 colonnes */}
-                        <div className="col-span-3 flex flex-col gap-4">
-                            <p className="text-xs text-muted-foreground">Horaires habituels</p>
-                            <div className="flex items-center justify-between border rounded-md px-3 py-1.5 bg-background">
-                                <span className="text-sm text-muted-foreground shrink-0">Arrivée</span>
-                                {isEditingAvailability
-                                    ? <input type="time" value={arrival} onChange={e => setArrival(e.target.value)} className="text-sm bg-transparent text-right outline-none" />
-                                    : <span className="text-sm">{arrival || "-- : --"}</span>
-                                }
-                            </div>
-                            <div className="flex items-center justify-between border rounded-md px-3 py-1.5 bg-background">
-                                <span className="text-sm text-muted-foreground shrink-0">Départ</span>
-                                {isEditingAvailability
-                                    ? <input type="time" value={departure} onChange={e => setDeparture(e.target.value)} className="text-sm bg-transparent text-right outline-none" />
-                                    : <span className="text-sm">{departure || "-- : --"}</span>
-                                }
-                            </div>
-                        </div>
-
-                        {/* Calendrier absences — colonnes restantes */}
-                        <div className="col-span-5 flex flex-col gap-4 min-h-0">
-                            <p className="text-xs text-muted-foreground">Calendrier d'absences</p>
-                            <MultiDateCalendar selectedDates={absences} onChange={setAbsences} disabled={!isEditingAvailability} className="flex-1 !w-auto overflow-auto" />
-                        </div>
-
-                        {availabilityError && (
-                            <p className="col-span-8 text-sm text-red-500">{availabilityError}</p>
-                        )}
-                    </CardContent>
-                </Card>
-
-                {/* Notifications */}
-                <Card className="col-start-5 col-span-8 row-start-11 row-span-6 flex flex-col">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-sm">
-                            <Notification03Icon size={16} className="text-foreground" />
-                            Notifications
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex-1 flex flex-col gap-5">
-                        {NOTIFICATION_ITEMS.map(({ key, label, description }) => (
-                            <div key={key} className="flex items-center justify-between gap-4">
-                                <div>
-                                    <p className="text-sm font-medium">{label}</p>
-                                    <p className="text-xs text-muted-foreground">{description}</p>
                                 </div>
-                                <Switch disabled />
                             </div>
-                        ))}
-                        <p className="text-xs text-muted-foreground mt-auto">
-                            Prochainement disponible
-                        </p>
-                    </CardContent>
-                </Card>
+                            <div className="min-w-0 space-y-2.5 border-t pt-4 @min-[36rem]/identite:border-t-0 @min-[36rem]/identite:border-l @min-[36rem]/identite:pt-0 @min-[36rem]/identite:pl-8">
+                                <Coordonnee icone={Mail01Icon}>{profile.email}</Coordonnee>
+                                {profile.phone && <Coordonnee icone={SmartPhone01Icon}>{profile.phone}</Coordonnee>}
+                                {profile.address && <Coordonnee icone={Location01Icon}>{profile.address}</Coordonnee>}
+                            </div>
+                        </CardContent>
+                    </Card>
 
+                    {/* Disponibilités */}
+                    <Card className={`${TUILE} @container/dispos gap-4`}>
+                        <CardHeader className={TUILE_RETRAIT}>
+                            <CardTitle className="flex items-center gap-2 text-sm">
+                                <Calendar03Icon size={16} className="text-foreground" />
+                                Disponibilités
+                                <Button
+                                    variant="icon"
+                                    size="icon"
+                                    className="ml-auto"
+                                    onClick={isEditingAvailability ? saveAvailability : () => setIsEditingAvailability(true)}
+                                    disabled={savingAvailability}
+                                    aria-label={isEditingAvailability ? "Enregistrer mes disponibilités" : "Modifier mes disponibilités"}
+                                >
+                                    {isEditingAvailability
+                                        ? <FloppyDiskIcon size={15} strokeWidth={2} />
+                                        : <PencilEdit01Icon size={15} strokeWidth={2} />
+                                    }
+                                </Button>
+                            </CardTitle>
+                        </CardHeader>
+                        {/*
+                          * Les horaires au-dessus du calendrier, puis a sa gauche
+                          * a partir de 34rem de carte : 200 px pour eux, et des
+                          * jours d'au moins 40 px.
+                          */}
+                        <CardContent className={`${TUILE_RETRAIT} grid grid-cols-[minmax(0,1fr)] gap-5 @min-[34rem]/dispos:grid-cols-[200px_minmax(0,1fr)] @min-[34rem]/dispos:gap-8`}>
+                            <div className="flex flex-col gap-2">
+                                <p className="text-xs text-muted-foreground">Horaires habituels</p>
+                                <div className="grid grid-cols-2 gap-2 @min-[34rem]/dispos:grid-cols-1">
+                                    <Horaire libelle="Arrivée" valeur={arrival} edition={isEditingAvailability} onChange={setArrival} />
+                                    <Horaire libelle="Départ" valeur={departure} edition={isEditingAvailability} onChange={setDeparture} />
+                                </div>
+                            </div>
+
+                            <div className="flex min-w-0 flex-col gap-2">
+                                <p className="text-xs text-muted-foreground">Calendrier d'absences</p>
+                                <MultiDateCalendar
+                                    selectedDates={absences}
+                                    onChange={setAbsences}
+                                    disabled={!isEditingAvailability}
+                                    className={CALENDRIER}
+                                />
+                            </div>
+
+                            {availabilityError && (
+                                <p className="col-span-full text-sm text-red-500">{availabilityError}</p>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    {/* Notifications */}
+                    <Card className={`${TUILE} gap-4`}>
+                        <CardHeader className={TUILE_RETRAIT}>
+                            <CardTitle className="flex items-center gap-2 text-sm">
+                                <Notification03Icon size={16} className="text-foreground" />
+                                Notifications
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className={`${TUILE_RETRAIT} flex flex-col gap-4`}>
+                            {NOTIFICATION_ITEMS.map(({ key, label, description }) => (
+                                <div key={key} className="flex items-center justify-between gap-4">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-medium">{label}</p>
+                                        <p className="text-xs text-muted-foreground">{description}</p>
+                                    </div>
+                                    <Switch disabled aria-label={label} />
+                                </div>
+                            ))}
+                            <p className="text-xs text-muted-foreground">
+                                Prochainement disponible
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                </div>
             </div>
 
             {/* Dialog édition du profil */}
@@ -432,6 +477,6 @@ export function ProfilePage() {
                     </form>
                 </DialogContent>
             </Dialog>
-        </div>
+        </>
     )
 }
