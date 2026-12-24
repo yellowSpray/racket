@@ -26,6 +26,11 @@ const BAREME_PAR_DEFAUT: ScoringSource = { score_points: [...DEFAULT_SCORE_POINT
  * qui et quand on joue. Le classement vient de `calculateGroupStandings`, la
  * meme regle que le tableau, donc les deux ne se contredisent jamais.
  *
+ * SUR TELEPHONE, DEUX BLOCS, a la demande de Tim le 25 decembre : la tuile ne
+ * porte que le classement, et le tableau en sort pour prendre toute la largeur
+ * de l'ecran. A partir de 1024 px, ou la page devient une grille, l'ensemble
+ * prend le cadre de la tuile et la tuile perd le sien : rien n'y change.
+ *
  * LE TABLEAU GARDE SA FORME ET GLISSE DANS SA BOITE. `DrawTable` reduit
  * d'abord sa taille pour tenir, jusqu'a son plancher ; au-dela, il defile au
  * doigt sans emmener la page.
@@ -48,23 +53,24 @@ export function MyDrawCard({ myGroup, matches, myId, scoringRules, className = "
     }, [matchsDuBox, myGroup, scoringRules])
 
     return (
-        <Card className={`${className} flex flex-col`}>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-sm">
-                    <LayoutTable02Icon size={16} className="text-foreground" />
-                    Mon tableau
-                    {myGroup && (
-                        <span className="ml-auto text-xs font-normal text-muted-foreground">
-                            {myGroup.group_name}
-                        </span>
-                    )}
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-1 flex-col gap-5">
-                {!myGroup ? (
-                    <EtatVide icone={LayoutTable02Icon}>Vous n'êtes dans aucun tableau</EtatVide>
-                ) : (
-                    <>
+        <div className={`${className} flex flex-col gap-4 lg:gap-5 lg:rounded-xl lg:border lg:bg-card lg:py-6`}>
+            <Card className="lg:border-0 lg:py-0">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-sm">
+                        <LayoutTable02Icon size={16} className="text-foreground" />
+                        {myGroup && <span className="lg:hidden">Classement</span>}
+                        <span className={myGroup ? "hidden lg:inline" : undefined}>Mon tableau</span>
+                        {myGroup && (
+                            <span className="ml-auto text-xs font-normal text-muted-foreground">
+                                {myGroup.group_name}
+                            </span>
+                        )}
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-1 flex-col">
+                    {!myGroup ? (
+                        <EtatVide icone={LayoutTable02Icon}>Vous n'êtes dans aucun tableau</EtatVide>
+                    ) : (
                         <ol aria-label="Classement du box" className="flex flex-col">
                             {classement.map(ligne => {
                                 const moi = ligne.playerId === myId
@@ -86,13 +92,14 @@ export function MyDrawCard({ myGroup, matches, myId, scoringRules, className = "
                                 )
                             })}
                         </ol>
-
-                        <div className="-mx-1 overflow-x-auto px-1 pb-1">
-                            <DrawTable group={myGroup} matches={matchsDuBox} scoringRules={scoringRules} afficherTelephone telephoneEnLien />
-                        </div>
-                    </>
-                )}
-            </CardContent>
-        </Card>
+                    )}
+                </CardContent>
+            </Card>
+            {myGroup && (
+                <div className="overflow-x-auto max-lg:[&_*]:[scrollbar-width:none] lg:mx-5 lg:px-1 lg:pb-1">
+                    <DrawTable group={myGroup} matches={matchsDuBox} scoringRules={scoringRules} afficherTelephone telephoneEnLien />
+                </div>
+            )}
+        </div>
     )
 }

@@ -63,6 +63,31 @@ describe('MyDrawCard', () => {
         expect(screen.getByTestId('tableau-complet').parentElement!.className).toContain('overflow-x-auto')
     })
 
+    /*
+     * Tim, le 25 decembre : sur telephone le classement et le tableau sont
+     * separes, le tableau sort de la tuile et gagne ses marges. A partir de
+     * 1024 px, la tuile les garde ensemble.
+     */
+    it('sort le tableau de la tuile du classement sur telephone', () => {
+        const { container } = render(<MyDrawCard myGroup={groupe} matches={matchs} myId="p1" />)
+        const tuile = container.querySelector('[data-slot=card]')!
+        expect(tuile).toContainElement(screen.getByRole('list', { name: /classement/i }))
+        expect(tuile).not.toContainElement(screen.getByTestId('tableau-complet'))
+    })
+
+    it('garde une seule tuile sur grand ecran', () => {
+        const { container } = render(<MyDrawCard myGroup={groupe} matches={matchs} myId="p1" />)
+        const ensemble = container.firstElementChild!
+        for (const c of ['lg:border', 'lg:bg-card', 'lg:rounded-xl']) expect(ensemble.className).toContain(c)
+        expect(container.querySelector('[data-slot=card]')!.className).toContain('lg:border-0')
+    })
+
+    it('intitule la tuile Classement quand le tableau n\'y est plus', () => {
+        render(<MyDrawCard myGroup={groupe} matches={matchs} myId="p1" />)
+        expect(screen.getByText('Classement').className).toContain('lg:hidden')
+        expect(screen.getByText('Mon tableau').className).toMatch(/hidden.*lg:inline/)
+    })
+
     it('ne compte que les matchs de son box', () => {
         const autre = { ...m('z', 'p1', 'p2', 'p1'), group_id: 'g2' }
         render(<MyDrawCard myGroup={groupe} matches={[...matchs, autre]} myId="p1" />)
