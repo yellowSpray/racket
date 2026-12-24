@@ -52,7 +52,7 @@ function getAnecdoteIcon(anecdote: string): HugeIcon {
 
 function TimelineNode({ entry, index }: { entry: EtapeDEvolution; index: number }) {
     return (
-        <div className="flex flex-col items-center w-24 xl:w-28">
+        <div className="flex flex-col items-center w-28">
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div className="relative z-10 size-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 cursor-default bg-gray-300 text-foreground">
