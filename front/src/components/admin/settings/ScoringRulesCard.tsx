@@ -8,7 +8,8 @@ import { scoringRulesSchema } from "@/lib/schemas/scoring.schema"
 import { useErrorHandler } from "@/hooks/useErrorHandler"
 import { ValidationError } from "@/lib/errors"
 import type { ScorePointsEntry } from "@/types/settings"
-import { PencilEdit01Icon, Tick02Icon, Loading03Icon, Award01Icon } from "hugeicons-react"
+import { PencilEdit01Icon, Tick02Icon, Award01Icon } from "hugeicons-react"
+import { Spinner } from "@/components/ui/spinner"
 
 interface ScoringRulesCardProps {
     scoringRules: { score_points: ScorePointsEntry[] } | null
@@ -99,7 +100,7 @@ export function ScoringRulesCard({ scoringRules, defaultScoring, onSave, classNa
                         aria-label={editing ? "Enregistrer" : "Modifier"}
                     >
                         {saving ? (
-                            <Loading03Icon className="h-4 w-4 animate-spin" />
+                            <Spinner />
                         ) : saved ? (
                             <Tick02Icon className="h-4 w-4 text-green-600" />
                         ) : editing ? (

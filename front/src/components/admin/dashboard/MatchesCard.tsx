@@ -1,3 +1,4 @@
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { useCallback, useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -218,9 +219,7 @@ export function MatchesCard({ roundId, className }: MatchesCardProps) {
             </CardHeader>
             <CardContent className={`flex-1 min-h-0 ${TUILE_RETRAIT}`}>
                 {loading ? (
-                    <div className="h-full flex items-center justify-center text-muted-foreground">
-                        <p className="text-sm">Chargement...</p>
-                    </div>
+                    <ZoneDeChargement petite />
                 ) : !currentDay ? (
                     <div className="h-full flex flex-col items-center justify-center text-muted-foreground">
                         <Calendar03Icon size={28} className="mb-3" />

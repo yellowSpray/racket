@@ -1,3 +1,4 @@
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { useEffect, useMemo } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useEvent } from "@/contexts/EventContext"
@@ -65,7 +66,7 @@ export function UserDraws() {
         return (
             <div className="flex flex-col h-full min-h-0">
                 {titre}
-                <p className="text-gray-500">Chargement...</p>
+                <ZoneDeChargement />
             </div>
         )
     }

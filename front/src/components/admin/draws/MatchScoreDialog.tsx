@@ -1,3 +1,4 @@
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { useEffect, useState } from "react"
 import type { Match } from "@/types/match"
 import type { GroupPlayer } from "@/types/draw"
@@ -193,7 +194,7 @@ export function MatchScoreDialog({
                     </div>
 
                     {loading ? (
-                        <p className="text-sm text-muted-foreground">Chargement…</p>
+                        <ZoneDeChargement petite className="py-4" />
                     ) : history.length === 0 ? (
                         <p className="text-sm text-muted-foreground italic">
                             Première rencontre entre ces deux joueurs.

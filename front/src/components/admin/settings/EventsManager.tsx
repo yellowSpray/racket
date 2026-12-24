@@ -1,4 +1,4 @@
-import { EventsSkeleton } from "@/components/shared/skeletons/SettingsSkeleton"
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { texteRepond } from "@/lib/recherche"
 import { useEvent } from "@/contexts/EventContext"
 import { supabase } from "@/lib/supabaseClient"
@@ -299,7 +299,7 @@ export function EventsManager({ recherche = "" }: { recherche?: string } = {}) {
         setSelectedEvent(null)
     }
 
-    if (loading) return <EventsSkeleton />
+    if (loading) return <ZoneDeChargement className="min-h-64" />
 
     return (
         <div className="flex flex-col gap-4">

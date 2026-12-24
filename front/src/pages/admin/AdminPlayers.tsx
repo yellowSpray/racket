@@ -1,4 +1,4 @@
-import { PlayersSkeleton } from "@/components/shared/skeletons/PlayersSkeleton";
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { EditPlayers } from "@/components/admin/players/EditPlayers";
 import { columns as playerColumns } from "@/components/admin/players/PlayerColumns";
 import { DataTable } from "@/components/admin/players/PlayerTable";
@@ -133,7 +133,7 @@ export function AdminPlayers() {
 
 
     if (loading && players.length === 0) {
-        return <PlayersSkeleton />
+        return <ZoneDeChargement />
     }
 
     return (

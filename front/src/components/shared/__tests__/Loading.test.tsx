@@ -12,22 +12,15 @@ describe('Loading', () => {
     expect(screen.getByRole('status')).toBeInTheDocument()
   })
 
-  it('has accessible loading label', () => {
+  it('dit le chargement en francais au lecteur d ecran', () => {
     render(<Loading />)
-    expect(screen.getByLabelText('Loading')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
   })
 
-  it('renders inside a full-height section', () => {
+  it('montre un spinner seul, ni squelette ni texte', () => {
     const { container } = render(<Loading />)
-    const section = container.querySelector('section')
-    expect(section).toBeInTheDocument()
-    expect(section).toHaveClass('h-lvh')
-  })
-
-  it('renders skeleton blocks', () => {
-    const { container } = render(<Loading />)
-    const skeletons = container.querySelectorAll('[data-slot="skeleton"]')
-    expect(skeletons.length).toBeGreaterThan(0)
+    expect(container.querySelector('.animate-pulse')).toBeNull()
+    expect(container.textContent).toBe('')
   })
 })
 
@@ -39,11 +32,10 @@ describe('Loading', () => {
 describe('Loading, dans le cadre integre', () => {
   afterEach(() => window.history.pushState({}, '', '/'))
 
-  it('montre le spinner du cadre, pas la coquille de l application', () => {
+  it('montre l ecran du cadre, qui garde sa hauteur', () => {
     window.history.pushState({}, '', '/embed/tableaux/jeton')
     const { container } = render(<Loading />)
 
-    expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
-    expect(container.querySelector('[data-slot="skeleton"]')).toBeNull()
+    expect(container.firstElementChild).toHaveClass('min-h-screen', 'bg-white')
   })
 })

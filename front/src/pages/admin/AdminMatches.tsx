@@ -1,6 +1,6 @@
 import { MatchScheduleGrid } from "@/components/admin/matches/MatchScheduleGrid"
 import { MatchListView } from "@/components/admin/matches/MatchListView"
-import { MatchSkeleton } from "@/components/shared/skeletons/MatchSkeleton"
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { useEvent } from "@/contexts/EventContext"
 import { usePlayers } from "@/contexts/PlayersContext"
 import { useGroups } from "@/hooks/useGroups"
@@ -260,7 +260,7 @@ export function AdminMatches() {
     )
 
     if (loading || saving) {
-        return <MatchSkeleton />
+        return <ZoneDeChargement />
     }
 
     if (!currentEvent) {

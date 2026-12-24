@@ -28,12 +28,13 @@ vi.mock('@/contexts/EventContext', () => ({
     useEvent: () => ({ currentEvent: fil.evenement, currentRound: fil.serie, events: fil.evenement ? evenements : [] }),
 }))
 
+const chargement = { groupes: false }
 const fetchGroupsByRound = vi.fn()
 const fetchMatchesByRound = vi.fn()
 vi.mock('@/hooks/useGroups', () => ({
     useGroups: () => ({
         groups: [{ id: 'g1', round_id: 'r2', group_name: 'Box 1', max_players: 6, created_at: '2026-01-01', players: [] }],
-        loading: false,
+        loading: chargement.groupes,
         fetchGroupsByRound,
     }),
 }))
@@ -59,6 +60,7 @@ describe('UserDraws', () => {
     beforeEach(() => {
         fil.evenement = evenements[0]
         fil.serie = r2
+        chargement.groupes = false
         fetchGroupsByRound.mockClear()
         fetchMatchesByRound.mockClear()
         useEffectiveRules.mockClear()
@@ -142,5 +144,14 @@ describe('UserDraws', () => {
     it('n\'utilise pas de tiret cadratin', () => {
         const { container } = render(<UserDraws />)
         expect(container.textContent).not.toContain('—')
+    })
+
+    it('charge avec un spinner seul, a la place des tableaux', () => {
+        chargement.groupes = true
+        render(<UserDraws />)
+
+        expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
+        expect(screen.queryByText(/Chargement/)).not.toBeInTheDocument()
+        expect(screen.queryByTestId('tableau')).not.toBeInTheDocument()
     })
 })

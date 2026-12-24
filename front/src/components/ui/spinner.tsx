@@ -1,22 +1,25 @@
-import { Loading03Icon } from "hugeicons-react"
-
 import { cn } from "@/lib/utils"
 
 /*
- * Adapté de shadcn, qui s'appuie sur lucide : l'icône vient de hugeicons, seule
- * bibliothèque utilisée ici. Les props suivent donc le contrat de l'icône et
- * non celui d'un `<svg>` brut, sinon la propagation ne compile pas.
+ * L'anneau, le seul spinner de l'application. Choisi par Tim le 24 decembre :
+ * un quart fonce qui tourne sur un cercle clair. Hugeicons n'en a pas, il est
+ * donc dessine ici. Le quart prend la couleur du texte qui l'entoure.
  */
-type SpinnerProps = React.ComponentProps<typeof Loading03Icon>
-
-function Spinner({ className, ...props }: SpinnerProps) {
+function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
   return (
-    <Loading03Icon
+    <svg
       role="status"
-      aria-label="Loading"
+      aria-label="Chargement"
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth={2.5}
+      strokeLinecap="round"
       className={cn("size-4 animate-spin", className)}
       {...props}
-    />
+    >
+      <circle cx="12" cy="12" r="9.5" className="stroke-border" />
+      <path d="M12 2.5A9.5 9.5 0 0 1 21.5 12" className="stroke-current" />
+    </svg>
   )
 }
 

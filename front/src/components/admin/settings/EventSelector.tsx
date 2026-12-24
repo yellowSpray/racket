@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Spinner } from "@/components/ui/spinner"
 import { useEvent } from "@/contexts/EventContext";
 import type { EventRound } from "@/types/event";
 
@@ -23,7 +24,7 @@ export function EventSelector() {
         return (
             <Select disabled>
                 <SelectTrigger className="w-100px">
-                    <SelectValue placeholder="Chargement" />
+                    <Spinner />
                 </SelectTrigger>
             </Select>
         )

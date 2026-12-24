@@ -18,7 +18,7 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { PlusSignIcon, Delete02Icon, Clock01Icon } from "hugeicons-react"
-import { CourtsSkeleton } from "@/components/shared/skeletons/SettingsSkeleton"
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 
 export function CourtsManager() {
 
@@ -95,7 +95,7 @@ export function CourtsManager() {
         return Math.floor(totalMinutes / durationMinutes)
     }
 
-    if (loading) return <CourtsSkeleton />
+    if (loading) return <ZoneDeChargement className="min-h-64" />
 
     return (
         <Card>

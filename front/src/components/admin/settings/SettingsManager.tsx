@@ -7,7 +7,7 @@ import { ClubCourtsCard } from "./ClubCourtsCard"
 import { EventDefaultsCard } from "./EventDefaultsCard"
 import { ScoringRulesCard } from "./ScoringRulesCard"
 import { PromotionRulesCard } from "./PromotionRulesCard"
-import { ClubConfigSkeleton } from "@/components/shared/skeletons/SettingsSkeleton"
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { cn } from "@/lib/utils"
 import { SETTINGS_SECTIONS } from "./settingsSections"
 
@@ -72,7 +72,7 @@ export function SettingsManager() {
         )
     }
 
-    if (loading) return <ClubConfigSkeleton />
+    if (loading) return <ZoneDeChargement className="min-h-64" />
 
     if (error) {
         return (

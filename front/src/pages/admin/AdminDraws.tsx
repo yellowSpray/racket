@@ -1,4 +1,4 @@
-import { DrawSkeleton } from "@/components/shared/skeletons/DrawSkeleton"
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { TitreDeSerie } from "@/components/shared/TitreDeSerie"
 import { useEvent } from "@/contexts/EventContext"
 import { useAuth } from "@/contexts/AuthContext"
@@ -150,7 +150,7 @@ export function AdminDraws () {
     }, [currentRound, fetchGroupsByRound, fetchMatchesByRound])
 
     if(loading) {
-        return <DrawSkeleton />
+        return <ZoneDeChargement />
     }
 
     if(!currentEvent) {

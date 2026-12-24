@@ -1,3 +1,4 @@
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { useEffect } from "react"
 import type { GroupPlayer } from "@/types/draw"
 import type { PlayerType, PlayerStatus } from "@/types/player"
@@ -125,7 +126,7 @@ export function PlayerInfoDialog({ open, onOpenChange, player, details }: Player
                     <h4 className="text-sm font-semibold mb-2">Parcours</h4>
 
                     {loading ? (
-                        <p className="text-sm text-muted-foreground">Chargement...</p>
+                        <ZoneDeChargement petite className="py-4" />
                     ) : recentFirst.length === 0 ? (
                         <p className="text-sm text-muted-foreground italic">
                             Première série de ce joueur.

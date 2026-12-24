@@ -72,7 +72,7 @@ describe('MatchesCard', () => {
     it('shows loading state', () => {
         mockUseMatchesByDay.mockReturnValue({ ...defaultReturn, loading: true })
         render(<MatchesCard roundId="round1" />)
-        expect(screen.getByText('Chargement...')).toBeInTheDocument()
+        expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
     })
 
     it('shows empty state when no days', () => {

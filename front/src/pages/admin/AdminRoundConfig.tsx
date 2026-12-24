@@ -1,3 +1,4 @@
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { useNavigate, useParams } from "react-router"
 import { useEvent } from "@/contexts/EventContext"
 import { useHeaderSlot } from "@/contexts/HeaderSlotContext"
@@ -77,9 +78,7 @@ export function AdminRoundConfig() {
         body = (
             <>
                 <div className="flex items-center gap-3 mb-4">{backButton}</div>
-                <div className="flex-1 flex items-center justify-center py-20">
-                    <p className="text-sm text-muted-foreground">Chargement…</p>
-                </div>
+                <ZoneDeChargement className="py-20" />
             </>
         )
     } else if (!event || (roundId && !round)) {

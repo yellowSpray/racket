@@ -123,7 +123,7 @@ describe('AdminRoundConfig', () => {
 
     it('affiche un etat de chargement tant que les evenements ne sont pas charges', () => {
         setup({ roundId: 'r1', events: [], loading: true })
-        expect(screen.getByText(/Chargement/i)).toBeInTheDocument()
+        expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
         expect(screen.queryByTestId('round-sections')).not.toBeInTheDocument()
     })
 

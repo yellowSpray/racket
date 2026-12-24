@@ -1,3 +1,4 @@
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { useEffect, useState } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useClubMembers } from "@/hooks/useClubMembers"
@@ -261,13 +262,7 @@ export function UsersManager({
         state: { sorting, globalFilter },
     })
 
-    if (loading) {
-        return (
-            <div className="flex items-center justify-center h-64">
-                <div className="text-muted-foreground">Chargement...</div>
-            </div>
-        )
-    }
+    if (loading) return <ZoneDeChargement className="min-h-64" />
 
     return (
         <div className="flex flex-col h-full min-h-0">

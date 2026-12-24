@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
-import { PencilEdit01Icon, Tick02Icon, Loading03Icon, Calendar03Icon } from "hugeicons-react"
+import { PencilEdit01Icon, Tick02Icon, Calendar03Icon } from "hugeicons-react"
+import { Spinner } from "@/components/ui/spinner"
 
 interface EventDefaultsCardProps {
     defaultStartTime: string
@@ -133,7 +134,7 @@ export function EventDefaultsCard({
                         aria-label={editing ? "Enregistrer" : "Modifier"}
                     >
                         {saving ? (
-                            <Loading03Icon className="h-4 w-4 animate-spin" />
+                            <Spinner />
                         ) : saved ? (
                             <Tick02Icon className="h-4 w-4 text-green-600" />
                         ) : editing ? (

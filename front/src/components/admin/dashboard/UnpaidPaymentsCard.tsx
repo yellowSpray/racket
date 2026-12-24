@@ -1,3 +1,4 @@
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { TUILE, TUILE_RETRAIT } from "./tuile"
 import { Badge } from "@/components/ui/badge"
@@ -66,13 +67,7 @@ export function UnpaidPaymentsCard({ clubId, className, onRelancer }: UnpaidPaym
 }
 
 function UnpaidPaymentsFeed({ grouped, loading }: { grouped: GroupedUnpaidPayment[]; loading: boolean }) {
-    if (loading) {
-        return (
-            <div className="h-full flex items-center justify-center text-muted-foreground">
-                <p className="text-sm">Chargement...</p>
-            </div>
-        )
-    }
+    if (loading) return <ZoneDeChargement petite />
 
     if (grouped.length === 0) {
         return (

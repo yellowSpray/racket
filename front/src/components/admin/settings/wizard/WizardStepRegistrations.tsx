@@ -1,3 +1,4 @@
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import type { Event, EventRound } from "@/types/event"
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { supabase } from "@/lib/supabaseClient"
@@ -246,7 +247,7 @@ function PlayerColumn({
             </div>
             <ScrollArea data-testid="player-list" type="always" className="flex-1 min-h-0">
                 {loading ? (
-                    <p className="text-sm text-muted-foreground text-center py-8">Chargement...</p>
+                    <ZoneDeChargement petite className="py-8" />
                 ) : players.length === 0 ? (
                     <div className="h-full flex items-center justify-center">
                         <p className="text-sm text-muted-foreground italic">{emptyText}</p>

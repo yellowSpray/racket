@@ -1,3 +1,4 @@
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { useEffect, useRef, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EtatVide } from "@/components/user/dashboard/EtatVide"
@@ -167,7 +168,7 @@ export function EvolutionCard({ profileId, preview = false, className }: Evoluti
             </CardHeader>
             <CardContent className="flex-1 min-h-0 flex items-center">
                 {loading ? (
-                    <p className="text-xs text-muted-foreground">Chargement...</p>
+                    <ZoneDeChargement petite />
                 ) : displayHistory.length === 0 ? (
                     <EtatVide icone={ChartIncreaseIcon}>Aucune série jouée pour l'instant</EtatVide>
                 ) : (

@@ -5,6 +5,7 @@ import { AuthProvider } from '@/contexts/AuthContext'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { Toaster } from 'sonner'
 import { CheckmarkCircle02Icon, Alert02Icon, InformationCircleIcon, AlertDiamondIcon } from 'hugeicons-react'
+import { Spinner } from '@/components/ui/spinner'
 import '@/index.css'
 import router from './routes'
 
@@ -18,6 +19,7 @@ createRoot(document.getElementById('root')!).render(
           richColors
           duration={4000}
           icons={{
+            loading: <Spinner className="size-[18px]" />,
             success: <CheckmarkCircle02Icon size={18} />,
             error: <Alert02Icon size={18} />,
             warning: <AlertDiamondIcon size={18} />,

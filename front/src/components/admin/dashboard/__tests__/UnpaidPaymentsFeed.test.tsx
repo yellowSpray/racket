@@ -39,7 +39,7 @@ describe('UnpaidPaymentsCard', () => {
     it('should show loading state', () => {
         mockLoading = true
         render(<UnpaidPaymentsCard clubId="c1" />)
-        expect(screen.getByText('Chargement...')).toBeInTheDocument()
+        expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
     })
 
     it('should show empty state when no unpaid payments', () => {

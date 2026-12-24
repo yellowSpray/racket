@@ -94,7 +94,7 @@ describe('PlayersStatusCard', () => {
     it('shows loading state on the first slide', () => {
         mockMovementsLoading = true
         poser()
-        expect(screen.getByText('Chargement...')).toBeInTheDocument()
+        expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
     })
 
     it('annonce l\'absence de nouvel inscrit', () => {

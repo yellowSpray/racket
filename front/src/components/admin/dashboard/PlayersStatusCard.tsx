@@ -1,3 +1,4 @@
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { TUILE, TUILE_RETRAIT } from "./tuile"
@@ -92,13 +93,7 @@ export function PlayersStatusCard({ roundId, previousRoundId, className }: Playe
 }
 
 function MovementsList({ movements, loading, emptyLabel }: { movements: PlayerMovement[]; loading: boolean; emptyLabel: string }) {
-    if (loading) {
-        return (
-            <div className="h-full flex items-center justify-center text-muted-foreground">
-                <p className="text-sm">Chargement...</p>
-            </div>
-        )
-    }
+    if (loading) return <ZoneDeChargement petite />
 
     if (movements.length === 0) {
         return (

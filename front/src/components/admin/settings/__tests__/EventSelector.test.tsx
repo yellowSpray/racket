@@ -16,7 +16,7 @@ describe('EventSelector', () => {
       setCurrentEvent: vi.fn(),
     })
     render(<EventSelector />)
-    expect(screen.getByText('Chargement')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
   })
 
   it('renders empty state when no events exist', () => {

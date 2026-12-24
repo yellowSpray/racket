@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { Spinner } from "@/components/ui/spinner"
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 import { Calendar03Icon } from "hugeicons-react"
 
 function formatDate(date: string) {
@@ -45,13 +45,7 @@ export function EventInvite() {
         }
     }
 
-    if (loadingEvent) {
-        return (
-            <div className="flex items-center justify-center py-20">
-                <Spinner />
-            </div>
-        )
-    }
+    if (loadingEvent) return <ZoneDeChargement className="py-20" />
 
     if (eventError || !eventInfo) {
         return (

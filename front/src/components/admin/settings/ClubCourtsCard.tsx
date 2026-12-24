@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { PlusSignIcon, Delete02Icon, VolleyballIcon } from "hugeicons-react"
-import { CourtsSkeleton } from "@/components/shared/skeletons/SettingsSkeleton"
+import { ZoneDeChargement } from "@/components/shared/ZoneDeChargement"
 
 interface ClubCourtsCardProps {
     courts: ClubCourt[]
@@ -82,7 +82,7 @@ export function ClubCourtsCard({
         await onInit(defaultNumberOfCourts, defaultStartTime, defaultEndTime)
     }
 
-    if (loading) return <CourtsSkeleton />
+    if (loading) return <ZoneDeChargement className={cn("min-h-64", className)} />
 
     return (
         <Card className={cn("@container/terrains", className)}>
