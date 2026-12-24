@@ -12,6 +12,7 @@ import { UserAccountIcon, Mail01Icon, SmartPhone01Icon, Calendar03Icon, Notifica
 import { useClubs } from "@/hooks/useClub"
 import { supabase } from "@/lib/supabaseClient"
 import { saveProfileChanges } from "@/lib/saveProfileChanges"
+import { DIALOGUE } from "@/lib/dialogue"
 import { validateFormData } from "@/lib/validation"
 import { resetPasswordSchema } from "@/lib/schemas"
 import { ChampMotDePasse } from "@/components/shared/ChampMotDePasse"
@@ -370,7 +371,7 @@ export function ProfilePage() {
 
             {/* Dialog édition du profil */}
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
-                <DialogContent className="max-w-md">
+                <DialogContent className={`${DIALOGUE} max-w-md`}>
                     <DialogHeader>
                         <DialogTitle>Modifier le profil</DialogTitle>
                     </DialogHeader>
