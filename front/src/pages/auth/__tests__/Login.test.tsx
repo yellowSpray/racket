@@ -164,6 +164,13 @@ describe('Login', () => {
         expect(screen.getByLabelText('Mot de passe')).toHaveAttribute('autocomplete', 'current-password')
     })
 
+    it('laisse verifier le mot de passe saisi', () => {
+        render(<Login toggle={mockToggle} onForgotPassword={mockForgotPassword} />)
+        fireEvent.click(screen.getByRole('button', { name: 'Afficher le mot de passe' }))
+        expect(screen.getByLabelText('Mot de passe')).toHaveAttribute('type', 'text')
+        expect(mockSignIn).not.toHaveBeenCalled()
+    })
+
     it('donne aux champs et aux boutons une hauteur de doigt sous 1024 px', () => {
         render(<Login toggle={mockToggle} onForgotPassword={mockForgotPassword} />)
         for (const champ of [screen.getByLabelText('Email'), screen.getByLabelText('Mot de passe')]) {

@@ -14,6 +14,7 @@ import {
     FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { ChampMotDePasse } from "@/components/shared/ChampMotDePasse"
 import { useEffect, useState } from "react";
 import { supabase } from '@/lib/supabaseClient'
 import { useErrorHandler } from "@/hooks/useErrorHandler"
@@ -102,10 +103,9 @@ export default function Login({className, toggle, onForgotPassword, ...props}: L
                                         Mot de passe oublié ?
                                     </Button>
                                 </div>
-                                <Input
+                                <ChampMotDePasse
                                     className={CHAMP_ACCES}
                                     id="password_login"
-                                    type="password"
                                     autoComplete="current-password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
