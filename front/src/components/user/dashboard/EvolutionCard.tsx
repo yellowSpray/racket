@@ -6,15 +6,15 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip
 import { ChartIncreaseIcon, StarIcon, Shield01Icon, ChampionIcon, ArrowUp01Icon, ArrowDown01Icon } from "hugeicons-react"
 import type { FC } from "react"
 import { usePlayerHistory } from "@/hooks/usePlayerHistory"
-import type { EventHistoryEntry } from "@/hooks/usePlayerHistory"
+import type { EtapeDEvolution } from "@/lib/evolutionDuJoueur"
 
-const PREVIEW_HISTORY: EventHistoryEntry[] = [
-    { id: "1", event_name: "Série Printemps",   start_date: "2024-03-01", wins: 1, losses: 3, total: 4, anecdote: "Première série"  },
-    { id: "2", event_name: "Série Été",          start_date: "2024-06-01", wins: 4, losses: 0, total: 4, anecdote: "Invaincu"         },
-    { id: "3", event_name: "Série Automne",      start_date: "2024-09-01", wins: 5, losses: 1, total: 6, anecdote: "Meilleure série"  },
-    { id: "4", event_name: "Série Hiver",        start_date: "2024-12-01", wins: 3, losses: 2, total: 5, anecdote: "En progression"   },
-    { id: "5", event_name: "Série Printemps 2",  start_date: "2025-03-01", wins: 4, losses: 1, total: 5, anecdote: "Montée"           },
-    { id: "6", event_name: "Série Été 2",        start_date: "2025-06-01", wins: 1, losses: 4, total: 5, anecdote: "Descente"         },
+const PREVIEW_HISTORY: EtapeDEvolution[] = [
+    { id: "1", serie: 1, event_name: "Mixed", start_date: "2024-03-01", wins: 1, losses: 3, total: 4, anecdote: "Première série"  },
+    { id: "2", serie: 2, event_name: "Mixed", start_date: "2024-06-01", wins: 4, losses: 0, total: 4, anecdote: "Invaincu"         },
+    { id: "3", serie: 3, event_name: "Mixed", start_date: "2024-09-01", wins: 5, losses: 1, total: 6, anecdote: "Meilleure série"  },
+    { id: "4", serie: 4, event_name: "Mixed", start_date: "2024-12-01", wins: 3, losses: 2, total: 5, anecdote: "En progression"   },
+    { id: "5", serie: 5, event_name: "Mixed", start_date: "2025-03-01", wins: 4, losses: 1, total: 5, anecdote: "Montée"           },
+    { id: "6", serie: 6, event_name: "Mixed", start_date: "2025-06-01", wins: 1, losses: 4, total: 5, anecdote: "Descente"         },
 ]
 
 interface EvolutionCardProps {
@@ -50,7 +50,7 @@ function getAnecdoteIcon(anecdote: string): HugeIcon {
     }
 }
 
-function TimelineNode({ entry, index }: { entry: EventHistoryEntry; index: number }) {
+function TimelineNode({ entry, index }: { entry: EtapeDEvolution; index: number }) {
     return (
         <div className="flex flex-col items-center w-24 xl:w-28">
             <Tooltip>
@@ -62,6 +62,7 @@ function TimelineNode({ entry, index }: { entry: EventHistoryEntry; index: numbe
                 <TooltipContent className="bg-gray-300 border-gray-400">
                     <div className="flex flex-col gap-1 text-xs items-center text-center">
                         <span className="font-medium text-gray-800">
+                            {entry.event_name && `${entry.event_name}, `}
                             {new Date(entry.start_date).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}
                         </span>
                         {entry.total > 0 ? (
@@ -78,7 +79,7 @@ function TimelineNode({ entry, index }: { entry: EventHistoryEntry; index: numbe
             </Tooltip>
 
             <div className="mt-2 text-center w-full px-1">
-                <p className="text-xs font-medium truncate leading-tight">{entry.event_name}</p>
+                <p className="text-xs font-medium truncate leading-tight">{`Série ${entry.serie}`}</p>
                 {entry.anecdote && (() => {
                     const Icon = getAnecdoteIcon(entry.anecdote)
                     return (

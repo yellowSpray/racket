@@ -1,103 +1,79 @@
-import { supabase } from "@/lib/supabaseClient"
 import { useCallback, useState } from "react"
+import { supabase } from "@/lib/supabaseClient"
+import { logger } from "@/lib/logger"
+import { evolutionDuJoueur, type EtapeDEvolution, type MatchJoue, type PassageEnBox } from "@/lib/evolutionDuJoueur"
+import { aujourdhuiLocal } from "@/lib/datesDeJeu"
 
-export interface EventHistoryEntry {
-    id: string
-    event_name: string
-    start_date: string
-    wins: number
-    losses: number
-    total: number
-    anecdote?: string
+/** Forme brute de la jointure group_players > groups > event_rounds > events. */
+interface RawPassage {
+    groups: {
+        group_name: string
+        round_id: string
+        event_rounds: {
+            round_number: number
+            start_date: string
+            events: { event_name: string } | null
+        } | null
+    } | null
 }
 
-interface RawEventPlayer {
-    event_id: string
-    events: {
-        id: string
-        event_name: string
-        start_date: string
-    }
-}
+type RawMatch = Omit<MatchJoue, "round_id"> & { group: { round_id: string } | null }
 
-interface RawMatch {
-    winner_id: string | null
-    player1_id: string
-    player2_id: string
-    group: { event_id: string } | null
-}
-
+/**
+ * Les series jouees par un joueur, pour la dalle Evolution de son accueil.
+ *
+ * Partait de `events.start_date` et de `groups.event_id`, deux colonnes que la
+ * migration 14 a supprimees : la requete echouait, l'erreur etait avalee, et la
+ * dalle disait « Aucune serie jouee » a tout le monde. Elle part maintenant des
+ * boxes du joueur, comme `usePlayerBoxHistory`, et une erreur se lit au journal.
+ */
 export function usePlayerHistory() {
-    const [history, setHistory] = useState<EventHistoryEntry[]>([])
+    const [history, setHistory] = useState<EtapeDEvolution[]>([])
     const [loading, setLoading] = useState(false)
 
     const fetchHistory = useCallback(async (profileId: string) => {
         if (!profileId) { setHistory([]); return }
         setLoading(true)
+        const endLog = logger.start("usePlayerHistory.fetch")
 
         try {
-            // 1. Toutes les séries auxquelles le joueur a participé
-            const { data: epData, error: epError } = await supabase
-                .from("event_players")
-                .select("event_id, events!inner(id, event_name, start_date)")
-                .eq("profile_id", profileId)
+            const [passages, matchs] = await Promise.all([
+                supabase
+                    .from("group_players")
+                    .select("groups(group_name, round_id, event_rounds(round_number, start_date, events(event_name)))")
+                    .eq("profile_id", profileId),
+                supabase
+                    .from("matches")
+                    .select("winner_id, score, player1_id, player2_id, group:groups!inner(round_id)")
+                    .or(`player1_id.eq.${profileId},player2_id.eq.${profileId}`)
+                    .not("winner_id", "is", null),
+            ])
 
-            if (epError || !epData?.length) { setHistory([]); return }
-
-            const eventPlayers = epData as unknown as RawEventPlayer[]
-            const eventIdSet = new Set(eventPlayers.map(ep => ep.event_id))
-
-            // 2. Tous les matchs terminés du joueur
-            const { data: matchData } = await supabase
-                .from("matches")
-                .select("winner_id, player1_id, player2_id, group:groups!inner(event_id)")
-                .or(`player1_id.eq.${profileId},player2_id.eq.${profileId}`)
-                .not("winner_id", "is", null)
-
-            const matches = (matchData ?? []) as unknown as RawMatch[]
-
-            // Statistiques par événement
-            const statsMap = new Map<string, { wins: number; losses: number }>()
-            for (const m of matches) {
-                const eventId = m.group?.event_id
-                if (!eventId || !eventIdSet.has(eventId)) continue
-                if (!statsMap.has(eventId)) statsMap.set(eventId, { wins: 0, losses: 0 })
-                const s = statsMap.get(eventId)!
-                if (m.winner_id === profileId) s.wins++
-                else s.losses++
+            const erreur = passages.error ?? matchs.error
+            if (erreur) {
+                endLog({ error: erreur.message })
+                setHistory([])
+                return
             }
 
-            // Entrées triées par date croissante
-            const entries: EventHistoryEntry[] = eventPlayers
-                .sort((a, b) => a.events.start_date.localeCompare(b.events.start_date))
-                .map(ep => {
-                    const stats = statsMap.get(ep.event_id) ?? { wins: 0, losses: 0 }
-                    return {
-                        id: ep.event_id,
-                        event_name: ep.events.event_name,
-                        start_date: ep.events.start_date,
-                        wins: stats.wins,
-                        losses: stats.losses,
-                        total: stats.wins + stats.losses,
-                    }
-                })
+            // Une inscription orpheline (tableau ou serie supprime) est ecartee.
+            const lesPassages: PassageEnBox[] = ((passages.data ?? []) as unknown as RawPassage[]).flatMap(({ groups: g }) =>
+                g?.event_rounds ? [{
+                    round_id: g.round_id,
+                    round_number: g.event_rounds.round_number,
+                    start_date: g.event_rounds.start_date,
+                    event_name: g.event_rounds.events?.event_name ?? "",
+                    group_name: g.group_name,
+                }] : [],
+            )
+            const lesMatchs: MatchJoue[] = ((matchs.data ?? []) as unknown as RawMatch[]).flatMap(({ group, ...m }) =>
+                group ? [{ ...m, round_id: group.round_id }] : [],
+            )
 
-            // Anecdotes
-            const maxWins = Math.max(...entries.map(e => e.wins), 0)
-            entries.forEach((entry, i) => {
-                if (i === 0) { entry.anecdote = "Première série"; return }
-                if (entry.total > 0 && entry.losses === 0) { entry.anecdote = "Invaincu"; return }
-                const prev = entries[i - 1]
-                const rate = entry.total > 0 ? entry.wins / entry.total : 0
-                const prevRate = prev && prev.total > 0 ? prev.wins / prev.total : 0
-                if (entry.total >= 2 && rate >= 0.66 && rate > prevRate) { entry.anecdote = "Montée"; return }
-                if (entry.total >= 2 && rate <= 0.33 && rate < prevRate) { entry.anecdote = "Descente"; return }
-                if (entry.wins === maxWins && entry.wins > 0) { entry.anecdote = "Meilleure série"; return }
-                if (prev && entry.wins > prev.wins) { entry.anecdote = "En progression"; return }
-            })
-
-            setHistory(entries)
-        } catch {
+            setHistory(evolutionDuJoueur(lesPassages, lesMatchs, profileId, aujourdhuiLocal()))
+            endLog()
+        } catch (err) {
+            endLog({ error: err instanceof Error ? err.message : "Erreur inconnue" })
             setHistory([])
         } finally {
             setLoading(false)
