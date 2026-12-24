@@ -1,6 +1,6 @@
 import { useAuth } from "@/contexts/AuthContext"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Avatar, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -264,6 +264,8 @@ export function ProfilePage() {
 
     if (!profile) return null
 
+    const initiales = `${profile.first_name?.[0] ?? ""}${profile.last_name?.[0] ?? ""}`.toUpperCase()
+
     return (
         <>
             {titre}
@@ -306,10 +308,10 @@ export function ProfilePage() {
                         <CardContent className={`${TUILE_RETRAIT} flex flex-col gap-4 @min-[36rem]/identite:flex-row @min-[36rem]/identite:items-center @min-[36rem]/identite:gap-8`}>
                             <div className="flex min-w-0 items-center gap-4 @min-[56rem]/profil:flex-col @min-[56rem]/profil:text-center">
                                 <Avatar className="size-16 @min-[56rem]/profil:size-20">
-                                    <AvatarImage
-                                        src={profile.avatar_url || "https://github.com/shadcn.png"}
-                                        alt={`${profile.first_name} ${profile.last_name}`}
-                                    />
+                                    <AvatarImage src={profile.avatar_url || undefined} alt="" />
+                                    <AvatarFallback className="bg-primary/30 text-xl font-semibold">
+                                        {initiales}
+                                    </AvatarFallback>
                                 </Avatar>
                                 <div className="min-w-0">
                                     <p className="text-base font-bold break-words">

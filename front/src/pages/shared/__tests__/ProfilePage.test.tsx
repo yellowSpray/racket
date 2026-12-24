@@ -154,4 +154,12 @@ describe('ProfilePage, la mise en page', () => {
         expect(screen.getByLabelText('Arrivée')).toHaveAttribute('type', 'time')
         expect(screen.getByLabelText('Départ')).toHaveAttribute('type', 'time')
     })
+
+    // Sans photo, la page montrait celle d'un inconnu.
+    it('montre les initiales quand le joueur n a pas de photo', async () => {
+        const container = await poser()
+
+        expect(screen.getByText('AT')).toBeInTheDocument()
+        expect(container.innerHTML).not.toContain('github.com')
+    })
 })
