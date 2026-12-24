@@ -1,222 +1,152 @@
-<!-- PROJECT LOGO -->
-<a id="readme-top"></a>
 <div align="center">
-  <a href="#">
-    <img src="./front/public/vite.svg" alt="Logo" width="80" height="80">
-  </a>
+  <img src="./front/public/favicon.svg" alt="Racket/Fest logo" width="72" height="72">
 
-  <h3 align="center">Event Fest</h3>
+  <h1>Racket/Fest</h1>
 
-  <p align="center">
-    A web application that automates round-robin tournament management for racket sports clubs — from player registration to rankings, promotion/relegation, and scheduling.
-    <br />
-    <a href="https://github.com/yellowSpray/racket">View Demo</a>
-  </p>
+  <p>Round-robin boxes for racket sports clubs: players, draws, schedule, scores and rankings in one place.</p>
+
+  <p><a href="https://racketfest.timbee.be">racketfest.timbee.be</a></p>
 </div>
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
+## What it does
 
-Event Fest replaces the manual, fragmented workflow of managing round-robin "boxes" for racket sports clubs. Today, club administrators juggle Excel spreadsheets, WhatsApp groups, and paper to handle player registrations, group draws, match scheduling, scoring, and promotion/relegation between levels - a process that consumes hours of volunteer time per cycle.
+Many clubs run their round-robin "boxes" with spreadsheets, WhatsApp groups and paper. Racket/Fest replaces all three. The organiser prepares a series in one wizard, players enter their scores from their phone, and rankings and promotions are worked out from the results.
 
-Event Fest automates the entire box lifecycle: import players, calculate rankings, apply promotion/relegation rules, generate balanced groups, and publish - all validated in a single click. The platform targets all racket sports (squash, padel, tennis, badminton, table tennis, pickleball) and is designed to scale from a single club to a multi-club network.
+The interface is in French. One club uses it today, for squash.
 
-### Three access levels
+### Vocabulary
 
-* **Player:** Views match schedule, tracks ranking progression, registers/unregisters for events.
-* **Admin:** Creates boxes with one click, manages players, configures scoring and promotion/relegation rules, enters results.
-* **Super Admin:** Oversees all clubs, manages admins, handles edge cases and platform-wide configuration.
+| Term | In the database | Meaning |
+|---|---|---|
+| Event | `events` | A competition that runs all year, such as "Mixed" |
+| Series | `event_rounds` | One cycle of an event, with its own dates and players |
+| Box | `groups` | A small group of players of similar level who all play each other |
 
-### What Makes This Special
+Most rules apply to a series, not to an event. Mixing up the two has caused several bugs.
 
-* **One-click box creation** — Transforms hours of manual admin work into an automated workflow. Rankings, promotions/relegations, group distribution, and scheduling are computed instantly.
-* **Multi-sport by design** — Supports all racket sports from day one (squash, padel, tennis, badminton, table tennis, pickleball).
-* **Configurable rules engine** — Scoring, promotion/relegation, table sizes vary by club. No hardcoded logic.
-* **Smart Excel import** — Onboard new clubs without manual data entry. Auto-detects columns, previews mapping, imports in seconds.
+## Features
 
-### Built With
+**For the organiser**
 
-* [![React Badge][React.js]][React-url]
-* [![Vite Badge][Vite]][Vite-url]
-* [![TypeScript Badge][TypeScript]][TypeScript-url]
-* [![Tailwind CSS Badge][TailwindCSS]][Tailwind-url]
-* [![React Router Badge][ReactRouter]][ReactRouter-url]
-* [![shadcn/ui Badge][shadcn/ui]][shadcn/ui-url]
-* [![Supabase Badge][Supabase]][Supabase-url]
+- Series wizard: calendar, registrations, boxes, match schedule
+- Boxes proposed from the previous series, with promotions, relegations and drag and drop
+- Scheduling that takes into account courts, arrival and departure times, and absences
+- Score entry from the draw, the match list or the dashboard
+- Scoring and promotion rules set per club, and adjustable per event
+- Player list with statuses, payments, absences and Excel import
+- PDF export of the draws
 
-<!-- FEATURES -->
-## Main Features
+**For the player**
 
-### Completed
+- Home page with the next match, their box, their results and their Elo rating
+- Score submission
+- Profile with usual hours and an absence calendar
+- Discovery of events open to visitors from other clubs
 
-* Secure authentication with role-based access (user / admin / superadmin)
-* Forgot password and reset password flows
-* User profile page with role-based routing
-* Player registration / unregistration for events
-* Player roster management (add, edit, deactivate) with global search filter
-* Absence management UI in player editor
-* Auto-registration of active players to new events
-* Auto-renewal of active players between events
-* Group / draw management with auto-distribution and multiple configuration choices
-* Event settings and configuration (visitor fees, event defaults, club defaults, courts at club level with auto-copy)
-* Club members management in settings (invite, role change, remove)
-* 3-state event lifecycle (upcoming / active / completed) with automatic transitions via pg_cron
-* Round-robin table display with groups and match details (date, time, court)
-* Multi-constraint scheduling engine (player availability, arrival/departure windows, court slots, bye optimization)
-* Drag & drop match scheduling with constraint validation and unplaced matches panel
-* Smart absence management (soft constraints with bye/absence alignment for odd groups)
-* Configurable scoring engine (per-club score-to-points mapping, including ABS handling)
-* Configurable promotion/relegation rules (customizable promoted/relegated counts per club)
-* Ranking engine with full standings computation (points, set diff, head-to-head tiebreakers)
-* Promotion/relegation engine (automatic moves based on standings and club rules)
-* Elo rating engine with auto-apply via DB trigger on event completion
-* Event close workflow with automatic Elo updates
-* One-click box creation wizard (rankings + promotions + groups + schedule — in one click)
-* "Box precedent" wizard: generate new groups from previous event standings with automatic redistribution by power ranking
-* Previous box preview with promotion/relegation indicators and unregistered player detection
-* Drag & drop group management for proposed groups (with new player highlighting)
-* Admin dashboard with matches feed (MatchesCard), player status feed (PlayersStatusCard), and unpaid payments feed (grouped by player with +N badges) — EventSelector in header
-* PDF export for draw tables
-* Match list view with grid/list toggle, player search bar, and force-drop button in schedule grid
-* Draw table with bold player names, pre-declared absence indicators, and auto-fill ABS scores
-* Player dashboard with real content (NextMatchCard, ScoreInputCard, EloCard with tier colour, EventInfoCard, EvolutionCard with draggable anecdote timeline)
-* Player draws page reusing admin DrawTable with event selector and club title
-* Player discover page with 12-column layout, country/region toggles from DB
-* Player profile page with availability (arrival/departure per event + absences calendar) and notification toggles
-* Cross-club visitor system (registration, open_to_visitors toggle, visitor fees, automatic payment creation)
-* Smart Excel import with fuzzy column detection, preview table, downloadable template — onboarding wizard for new clubs (3 steps: welcome, import, create event) with auto-redirect
-* Template-based date assignment in match scheduler (SCHEDULE_TEMPLATES + mapRoundsToDatesByTemplate)
-* SQL triggers for automatic active/inactive status sync via event_players
-* Responsive draw grid with custom 3xl breakpoint (1800px)
-* Portal-based header slot system — each page pushes its content into the global header
-* Pulsing status indicators per event state (green animated for active, yellow for upcoming, grey for completed)
-* Toast notifications via Sonner (replacing inline error messages)
-* Centralized error handling with useErrorHandler integrated across all components
-* JSDoc documentation on all hooks and utility functions
-* Default profile pictures for squash and tennis players
-* SQL seed scripts for players, events, and random match scores
-* Vitest + TDD test suite (988+ tests across 79+ files)
+**For the club's website**
 
-### In Progress (MVP — Phase 1)
+- Embeddable draws: paste one snippet and the page always shows the current series. No login needed, and the frame adapts to the width and height it is given.
 
-* Mobile-first responsive layout for all `/user` pages
-* Responsive admin layout for small desktop screens (1280px and below)
-* Player rankings page with dedicated content (shell exists, dashboard covers MVP need)
-* Player messages page
+**Behind the scenes**
 
-### Planned (Phase 2-4)
+- Elo ratings recalculated by the database each time a score is added, corrected or removed
+- Three roles (player, admin, superadmin), with each club's data isolated by row-level security
 
-* Live results page during match nights (real-time via Supabase Realtime)
-* Complete player stats page (winrate, streaks, head-to-head)
-* Calendar sync (Google/Apple/Outlook)
-* Integrated communication center (replacing WhatsApp)
-* Public club page with QR code for player acquisition
-* Elo-based intelligent player placement (engine built, UI integration planned)
-* FIFA-style player cards, badges, and achievements
-* Participation streaks and gamification
-* Multi-club network with cross-club player profiles
+## Tech stack
 
-<!-- ARCHITECTURE -->
-## Architecture
+| | |
+|---|---|
+| Front end | React 19, TypeScript, Vite 7, React Router 7 |
+| Interface | Tailwind CSS 4, shadcn/ui, Hugeicons |
+| Back end | Supabase: PostgreSQL, Auth, Realtime, Edge Functions |
+| Tests | Vitest, Testing Library |
+| Hosting | Vercel, with Resend for authentication emails |
 
-```
-Event-Fest/
-├── front/              # React 19 + TypeScript + Vite (SPA)
-│   └── src/
-│       ├── components/ # UI components (admin/, user/, shared/, ui/)
-│       ├── contexts/   # React Context (Auth, Event, Players)
-│       ├── hooks/      # Custom hooks (data fetching via Supabase)
-│       ├── lib/        # Domain logic (ranking, promotion, Elo, scheduling, group distribution engines)
-│       ├── pages/      # Page components (admin/, user/, auth/)
-│       ├── routes/     # React Router v7 with role-based protection
-│       └── types/      # TypeScript type definitions
-├── back/               # Supabase backend (PostgreSQL + Auth + Realtime)
-│   └── supabase/
-│       ├── sql/        # Schema, functions, triggers, RLS policies
-│       ├── functions/  # Edge Functions (generate-box, import-players)
-│       └── migrations/
-└── docs/               # PRD, architecture, brainstorming
+## Getting started
+
+You need Node.js 22 and a Supabase project.
+
+```bash
+git clone https://github.com/yellowSpray/racket.git
+cd racket/front
+npm ci
+cp .env.example .env.local
 ```
 
-**Key architectural decisions:**
-- **Hybrid business logic:** Client-side for preview, Supabase Edge Functions for atomic operations (box generation)
-- **Multi-tenant data isolation:** Row-Level Security (RLS) policies at the database level
-- **Real-time updates:** Supabase Realtime subscriptions, scoped per club
-- **No REST API layer:** Direct Supabase client queries from custom hooks
+Fill in `front/.env.local` with the values from your Supabase project settings:
 
-<!-- ROADMAP -->
-## Roadmap
+```
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+```
 
-### Phase 1 — MVP (Target: 1 month)
-- [x] Base project structure (React 19 + TypeScript + Vite + shadcn/ui)
-- [x] Authentication and role management (login, register, forgot/reset password, profile)
-- [x] Player roster management with global search and absence UI
-- [x] Event settings and configuration (scoring, promo, courts, event defaults, visitor fees)
-- [x] Group / draw management with distribution choices
-- [x] Multi-constraint scheduling engine with DnD and conflict detection
-- [x] Vitest + TDD setup (988+ tests across 79+ files)
-- [x] Configurable scoring engine (score-to-points mapping)
-- [x] Configurable promotion/relegation rules
-- [x] Ranking engine (points, set diff, head-to-head)
-- [x] Promotion/relegation engine
-- [x] Elo rating engine (auto-apply via DB trigger)
-- [x] "Box precedent" wizard (generate groups from previous event)
-- [x] One-click box creation wizard (5-step: config, calendar, registrations, groups, schedule)
-- [x] Template-based date assignment in match scheduler
-- [x] Admin dashboard refactored (MatchesCard, PlayersStatusCard, EventSelector in header)
-- [x] PDF export for draw tables
-- [x] Player dashboard with NextMatchCard, ScoreInputCard, EloCard, EventInfoCard, EvolutionCard
-- [x] Player profile with availability and notifications
-- [x] Player discover page
-- [x] Club members management and event defaults settings
-- [x] Cross-club visitor system
-- [x] Auto-registration and auto-renewal of active players
-- [x] SQL triggers for active/inactive status sync via event_players
-- [x] 3-state event lifecycle with pg_cron transitions
-- [x] Toast notifications and centralized error handling
-- [x] Portal-based header slot system
-- [x] Smart Excel import with onboarding wizard (fuzzy column mapping, preview, template)
-- [ ] Mobile-first responsive layout for player pages
-- [ ] Responsive admin layout for small desktop screens
-- [ ] Player rankings / messages pages (content)
+Then start the app on http://localhost:5000:
 
-### Phase 2 — Growth
-- [x] Player-entered results (pending score submission)
-- [x] Auto re-registration (opt-out)
-- [ ] Live results page during match nights
-- [ ] Complete player stats page
-- [ ] Pre-match presence confirmation
+```bash
+npm run dev
+```
 
-### Phase 3 — Expansion
-- [ ] Calendar sync (Google/Apple/Outlook)
-- [ ] Integrated communication center
-- [ ] Public club page with QR code
-- [ ] Automated club/admin verification
-- [ ] Smart match reminders
+Never put the `service_role` key in the front end or in this repository.
 
-### Phase 4 — Engagement & Scale
-- [ ] Elo-based intelligent player placement (UI integration)
-- [ ] FIFA-style player cards and badges
-- [ ] Participation streaks
-- [ ] Multi-club network
-- [ ] Monetization (freemium per club)
+### Setting up the database
 
-See the [open issues](https://github.com/yellowSpray/racket/issues) for a full list of proposed features (and known issues).
+1. Enable the `pg_cron` extension in Supabase, under Database > Extensions. Script `10` fails without it.
+2. Run the numbered files of `back/supabase/sql/` in the SQL editor, in order, starting with `01`.
+3. Optional: add test data with the `seed_*.sql` files. The `audit_*.sql` files only read the database and are not part of the setup.
+4. Deploy the `invite-member` Edge Function, which creates the account of an invited member.
+5. Paste the templates of `back/emails/` into the Supabase authentication emails. The comment at the top of each file says where it goes.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+### Commands
 
-<!-- MARKDOWN LINKS & IMAGES -->
-[React.js]: https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
-[React-url]: https://reactjs.org/
-[Vite]: https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white
-[Vite-url]: https://vitejs.dev/
-[TypeScript]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
-[TypeScript-url]: https://www.typescriptlang.org/
-[TailwindCSS]: https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white
-[Tailwind-url]: https://tailwindcss.com/
-[ReactRouter]: https://img.shields.io/badge/React_Router_v7-F44250?style=for-the-badge&logo=react-router&logoColor=white
-[ReactRouter-url]: https://reactrouter.com/en/main
-[shadcn/ui]: https://img.shields.io/badge/shadcn/ui-000000?style=for-the-badge&logoColor=white
-[shadcn/ui-url]: https://ui.shadcn.com/
-[Supabase]: https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white
-[Supabase-url]: https://supabase.com/
+Run these from `front/`.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run build` | Checks types and builds for production |
+| `npm run lint` | Runs ESLint |
+| `npm test` | Runs all the tests once |
+| `npm run test:watch` | Runs the tests again on every change |
+
+## Project structure
+
+```
+front/src/
+├── pages/        Screens: admin, user, shared, auth, embed
+├── components/   Interface, by area; ui/ holds the shadcn components
+├── hooks/        Data access, directly through the Supabase client
+├── lib/          Business rules: rankings, promotions, distribution, scheduling
+├── contexts/     Session, current event, players, search
+├── layout/       App shell and sidebar
+├── routes/       Routes and role protection
+└── types/
+
+back/
+├── emails/               Authentication email templates
+└── supabase/
+    ├── sql/              Numbered scripts, seeds and audit queries
+    └── functions/        Edge Functions
+```
+
+Business rules in `lib/` are plain functions, tested without a browser or a database. Rules that must hold whatever screen is used, such as Elo and visitor payments, live in PostgreSQL triggers.
+
+## Contributing
+
+- Write the test first, in a `__tests__/` folder next to the code.
+- Make one commit per topic.
+- To change the database, add a new numbered file rather than editing an existing one.
+
+GitHub Actions runs type checking, linting, tests and the build on every pull request and on every push to `main`.
+
+## Status
+
+The admin screens are adapted to phones and desktops. On the player side, so are the home page, the draws and the profile.
+
+Still to do:
+
+- [ ] Adapt the Discover page to phones
+- [ ] Repair the visitor invitation page, which does not load in production
+- [ ] Create a series in a single database transaction, with a `generate-box` Edge Function
+- [ ] Send emails to players from the app
+- [ ] Renew a series automatically
+- [ ] Dark mode
