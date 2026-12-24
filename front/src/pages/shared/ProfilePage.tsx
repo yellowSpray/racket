@@ -12,6 +12,9 @@ import { UserAccountIcon, Mail01Icon, SmartPhone01Icon, Calendar03Icon, Notifica
 import { useClubs } from "@/hooks/useClub"
 import { supabase } from "@/lib/supabaseClient"
 import { saveProfileChanges } from "@/lib/saveProfileChanges"
+import { validateFormData } from "@/lib/validation"
+import { resetPasswordSchema } from "@/lib/schemas"
+import { ChampMotDePasse } from "@/components/shared/ChampMotDePasse"
 import { toast } from "sonner"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
@@ -149,11 +152,26 @@ export function ProfilePage() {
         setEditOpen(true)
     }
 
-    const saveProfile = async () => {
+    const saveProfile = async (e: React.FormEvent) => {
+        e.preventDefault()
         if (!profile?.id) return
-        if (editForm.newPassword && editForm.newPassword !== editForm.confirmPassword) {
-            setEditError("Les mots de passe ne correspondent pas.")
+
+        /*
+         * Un seul des deux champs rempli compte comme une demande. La seule
+         * confirmation remplie passait en silence : la fenetre se fermait et
+         * l'ancien mot de passe restait.
+         */
+        const { newPassword, confirmPassword } = editForm
+        if (!newPassword && confirmPassword) {
+            setEditError("Remplissez aussi le champ « Nouveau mot de passe ».")
             return
+        }
+        if (newPassword) {
+            const { success, fieldErrors } = validateFormData(resetPasswordSchema, { password: newPassword, confirmPassword })
+            if (!success) {
+                setEditError(fieldErrors.password?.[0] ?? fieldErrors.confirmPassword?.[0] ?? "Mot de passe invalide")
+                return
+            }
         }
         setEditError(null)
         setSavingProfile(true)
@@ -167,7 +185,7 @@ export function ProfilePage() {
                     phone: editForm.phone,
                     address: editForm.address,
                 },
-                editForm.newPassword || undefined,
+                newPassword || undefined,
             )
 
             // L'echec restait invisible : la boite se fermait et l'ancien
@@ -187,6 +205,13 @@ export function ProfilePage() {
                 toast.success("Vérifiez votre boîte mail", {
                     description: `Un lien de confirmation a été envoyé à ${editForm.email.trim()}. Votre adresse de connexion changera quand vous l'aurez ouvert. D'ici là, connectez-vous avec l'ancienne.`,
                     duration: 10000,
+                })
+            }
+
+            // La fenetre se fermait sans un mot : on ne savait pas s'il avait change.
+            if (newPassword) {
+                toast.success("Mot de passe modifié", {
+                    description: "Utilisez-le à votre prochaine connexion, sur tous vos appareils.",
                 })
             }
 
@@ -350,55 +375,60 @@ export function ProfilePage() {
                         <DialogTitle>Modifier le profil</DialogTitle>
                     </DialogHeader>
 
-                    <div className="flex flex-col gap-4 py-2">
-                        <div className="grid grid-cols-2 gap-3">
-                            <div className="flex flex-col gap-1.5">
-                                <Label htmlFor="first_name">Prénom</Label>
-                                <Input id="first_name" value={editForm.first_name} onChange={e => setEditForm(f => ({ ...f, first_name: e.target.value }))} />
+                    {/* Un vrai formulaire : sans lui, le navigateur ne propose pas
+                        d'enregistrer le nouveau mot de passe. `contents` laisse la
+                        grille du dialogue placer ses deux blocs. */}
+                    <form onSubmit={saveProfile} noValidate className="contents">
+                        <div className="flex flex-col gap-4 py-2">
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="flex flex-col gap-1.5">
+                                    <Label htmlFor="first_name">Prénom</Label>
+                                    <Input id="first_name" value={editForm.first_name} onChange={e => setEditForm(f => ({ ...f, first_name: e.target.value }))} />
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                    <Label htmlFor="last_name">Nom</Label>
+                                    <Input id="last_name" value={editForm.last_name} onChange={e => setEditForm(f => ({ ...f, last_name: e.target.value }))} />
+                                </div>
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label htmlFor="last_name">Nom</Label>
-                                <Input id="last_name" value={editForm.last_name} onChange={e => setEditForm(f => ({ ...f, last_name: e.target.value }))} />
+                                <Label htmlFor="email">Email</Label>
+                                <Input id="email" type="email" autoComplete="email" value={editForm.email} onChange={e => setEditForm(f => ({ ...f, email: e.target.value }))} />
                             </div>
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="email">Email</Label>
-                            <Input id="email" type="email" value={editForm.email} onChange={e => setEditForm(f => ({ ...f, email: e.target.value }))} />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="phone">Téléphone</Label>
-                            <Input id="phone" type="tel" value={editForm.phone} onChange={e => setEditForm(f => ({ ...f, phone: e.target.value }))} />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="address">Adresse</Label>
-                            <Input id="address" value={editForm.address} onChange={e => setEditForm(f => ({ ...f, address: e.target.value }))} />
+                            <div className="flex flex-col gap-1.5">
+                                <Label htmlFor="phone">Téléphone</Label>
+                                <Input id="phone" type="tel" value={editForm.phone} onChange={e => setEditForm(f => ({ ...f, phone: e.target.value }))} />
+                            </div>
+                            <div className="flex flex-col gap-1.5">
+                                <Label htmlFor="address">Adresse</Label>
+                                <Input id="address" value={editForm.address} onChange={e => setEditForm(f => ({ ...f, address: e.target.value }))} />
+                            </div>
+
+                            <div className="border-t pt-4 flex flex-col gap-3">
+                                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Changer le mot de passe</p>
+                                <div className="flex flex-col gap-1.5">
+                                    <Label htmlFor="newPassword">Nouveau mot de passe</Label>
+                                    <ChampMotDePasse id="newPassword" autoComplete="new-password" value={editForm.newPassword} onChange={e => setEditForm(f => ({ ...f, newPassword: e.target.value }))} placeholder="Laisser vide pour ne pas changer" />
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                    <Label htmlFor="confirmPassword">Confirmer</Label>
+                                    <ChampMotDePasse id="confirmPassword" autoComplete="new-password" value={editForm.confirmPassword} onChange={e => setEditForm(f => ({ ...f, confirmPassword: e.target.value }))} />
+                                </div>
+                            </div>
+
+                            {editError && (
+                                <p className="text-sm text-red-500">{editError}</p>
+                            )}
                         </div>
 
-                        <div className="border-t pt-4 flex flex-col gap-3">
-                            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Changer le mot de passe</p>
-                            <div className="flex flex-col gap-1.5">
-                                <Label htmlFor="newPassword">Nouveau mot de passe</Label>
-                                <Input id="newPassword" type="password" value={editForm.newPassword} onChange={e => setEditForm(f => ({ ...f, newPassword: e.target.value }))} placeholder="Laisser vide pour ne pas changer" />
-                            </div>
-                            <div className="flex flex-col gap-1.5">
-                                <Label htmlFor="confirmPassword">Confirmer</Label>
-                                <Input id="confirmPassword" type="password" value={editForm.confirmPassword} onChange={e => setEditForm(f => ({ ...f, confirmPassword: e.target.value }))} />
-                            </div>
-                        </div>
-
-                        {editError && (
-                            <p className="text-sm text-red-500">{editError}</p>
-                        )}
-                    </div>
-
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setEditOpen(false)} disabled={savingProfile}>
-                            Annuler
-                        </Button>
-                        <Button onClick={saveProfile} disabled={savingProfile}>
-                            {savingProfile ? "Enregistrement..." : "Enregistrer"}
-                        </Button>
-                    </DialogFooter>
+                        <DialogFooter>
+                            <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={savingProfile}>
+                                Annuler
+                            </Button>
+                            <Button type="submit" disabled={savingProfile}>
+                                {savingProfile ? "Enregistrement..." : "Enregistrer"}
+                            </Button>
+                        </DialogFooter>
+                    </form>
                 </DialogContent>
             </Dialog>
         </div>
