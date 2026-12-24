@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext"
 import { useEvent } from "@/contexts/EventContext"
 import { useMatches } from "@/hooks/useMatches"
 import { useGroups } from "@/hooks/useGroups"
+import { useMatchsDuJoueur } from "@/hooks/useMatchsDuJoueur"
 import { useEffectiveRules } from "@/hooks/useEffectiveRules"
 import { NextMatchCard } from "@/components/user/dashboard/NextMatchCard"
 import { EvolutionCard } from "@/components/user/dashboard/EvolutionCard"
@@ -10,9 +11,11 @@ import { UserStatsCard } from "@/components/user/dashboard/UserStatsCard"
 import { ScoreInputCard } from "@/components/user/dashboard/ScoreInputCard"
 import { MyDrawCard } from "@/components/user/dashboard/MyDrawCard"
 import { EloCard } from "@/components/user/dashboard/EloCard"
+import { RecordsCard } from "@/components/user/dashboard/RecordsCard"
 import type { Match } from "@/types/match"
 import { useHeaderSlot } from "@/contexts/HeaderSlotContext"
 import { resultatsDuJoueur } from "@/lib/resultatsDuJoueur"
+import { derniersResultats, recordsDuJoueur } from "@/lib/recordsDuJoueur"
 
 const ECRANS = ["Ce soir", "Mon box", "Mes chiffres"] as const
 
@@ -92,6 +95,15 @@ export function UserDashboard() {
         () => (profile?.id ? resultatsDuJoueur(myMatches, profile.id) : []),
         [myMatches, profile?.id]
     )
+
+    // Relus quand un score de la serie affichee vient d'etre confirme.
+    const { matchs: matchsPasses, loading: matchsPassesEnCours, fetchMatchs } = useMatchsDuJoueur()
+    useEffect(() => { fetchMatchs(profile?.id) }, [fetchMatchs, profile?.id, played.length])
+
+    const { derniers, records } = useMemo(() => ({
+        derniers: derniersResultats(matchsPasses, profile?.id ?? "", 10),
+        records: recordsDuJoueur(matchsPasses, profile?.id ?? ""),
+    }), [matchsPasses, profile?.id])
 
     const myGroup = useMemo(() => {
         if (!profile?.id || groups.length === 0) return null
@@ -206,8 +218,9 @@ export function UserDashboard() {
                         aria-label="Mes chiffres"
                         className={`${ECRAN} lg:col-start-2 lg:row-start-1 @min-[80rem]/accueil:col-start-3`}
                     >
-                        <UserStatsCard stats={stats} serie={currentRound?.round_number ?? null} resultats={resultats} />
+                        <UserStatsCard stats={stats} serie={currentRound?.round_number ?? null} resultats={resultats} derniers={derniers} />
                         <EloCard elo={profile?.power_ranking} />
+                        <RecordsCard records={records} loading={matchsPassesEnCours} />
                         <EvolutionCard profileId={profile?.id} />
                     </section>
                 </div>

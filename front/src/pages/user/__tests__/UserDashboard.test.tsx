@@ -13,6 +13,7 @@ vi.mock('@/contexts/EventContext', () => ({
 vi.mock('@/hooks/useMatches', () => ({ useMatches: () => ({ matches: [], fetchMatchesByRound: vi.fn(), submitPendingScore: vi.fn() }) }))
 vi.mock('@/hooks/useGroups', () => ({ useGroups: () => ({ groups: [], fetchGroupsByRound: vi.fn() }) }))
 vi.mock('@/hooks/useEffectiveRules', () => ({ useEffectiveRules: () => ({ scoring: null }) }))
+vi.mock('@/hooks/useMatchsDuJoueur', () => ({ useMatchsDuJoueur: () => ({ matchs: [], loading: false, fetchMatchs: vi.fn() }) }))
 vi.mock('@/hooks/usePlayerHistory', () => ({ usePlayerHistory: () => ({ history: [], loading: false, fetchHistory: vi.fn() }) }))
 
 /*
@@ -35,6 +36,8 @@ describe('UserDashboard', () => {
         expect(within(ecrans[2]).getByText('Statistiques')).toBeInTheDocument()
         expect(within(ecrans[2]).getByText('Elo')).toBeInTheDocument()
         expect(within(ecrans[2]).getByText('Évolution')).toBeInTheDocument()
+        const dalles = [...ecrans[2].querySelectorAll('[data-slot=card-title]')].map(t => t.textContent)
+        expect(dalles).toEqual(['Statistiques', 'Elo', expect.stringContaining('Mes records'), 'Évolution'])
     })
 
     // Retiree de l'accueil a la demande de Tim ; Se desinscrire passe dans Decouvrir.

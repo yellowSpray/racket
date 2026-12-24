@@ -41,6 +41,33 @@ describe('UserStatsCard', () => {
         expect(container.querySelector('[data-etat-vide]')).toHaveTextContent('Aucun match dans cette série')
     })
 
+    const derniers = ['victoire', 'victoire', 'defaite', 'victoire'] as const
+
+    it('montre les derniers matchs, victoires et defaites', () => {
+        const { container } = render(<UserStatsCard stats={stats} serie={4} resultats={[...resultats]} derniers={[...derniers]} />)
+        expect(screen.getByText('Mes 4 derniers matchs')).toBeInTheDocument()
+        expect(screen.getByText('3 victoires')).toBeInTheDocument()
+        expect(screen.getByRole('img', { name: 'Du plus ancien au dernier : victoire, victoire, défaite, victoire' })).toBeInTheDocument()
+        expect([...container.querySelectorAll('[data-dernier]')].map(e => e.getAttribute('data-dernier'))).toEqual([...derniers])
+    })
+
+    it('accorde un seul match et une seule victoire', () => {
+        render(<UserStatsCard stats={stats} serie={4} resultats={[...resultats]} derniers={['victoire']} />)
+        expect(screen.getByText('Mon dernier match')).toBeInTheDocument()
+        expect(screen.getByText('1 victoire')).toBeInTheDocument()
+    })
+
+    it('n\'annonce pas de derniers matchs tant qu\'aucun n\'est joue', () => {
+        render(<UserStatsCard stats={stats} serie={4} resultats={[...resultats]} />)
+        expect(screen.queryByText(/dernier/)).not.toBeInTheDocument()
+    })
+
+    it('garde les derniers matchs quand le joueur n\'est pas dans la serie affichee', () => {
+        render(<UserStatsCard stats={{ total: 0, wins: 0, losses: 0, ratio: 0 }} serie={4} resultats={[]} derniers={[...derniers]} />)
+        expect(screen.getByText('Aucun match dans cette série')).toBeInTheDocument()
+        expect(screen.getByText('Mes 4 derniers matchs')).toBeInTheDocument()
+    })
+
     it('n\'utilise pas de tiret cadratin', () => {
         const { container } = render(<UserStatsCard stats={stats} serie={4} resultats={[...resultats]} />)
         expect(container.textContent).not.toContain('—')

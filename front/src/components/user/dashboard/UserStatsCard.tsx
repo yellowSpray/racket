@@ -16,6 +16,8 @@ interface UserStatsCardProps {
     serie: number | null
     /** Un resultat par match du joueur, dans l'ordre du calendrier. */
     resultats: Resultat[]
+    /** Ses derniers matchs joues, toutes series, le plus recent a la fin. */
+    derniers?: Exclude<Resultat, "a-jouer">[]
     className?: string
 }
 
@@ -38,8 +40,11 @@ const SEGMENT: Record<Resultat, string> = {
  * Les chiffres ne sont plus colores en vert, rouge et bleu : ce sont des
  * quantites, pas des alertes. Deux pastilles reprennent la teinte des
  * segments pour lier les victoires et les defaites a la barre.
+ *
+ * Dessous, depuis le 25 decembre, la forme du moment : les derniers matchs,
+ * toutes series confondues, victoires en haut et defaites en bas.
  */
-export function UserStatsCard({ stats, serie, resultats, className = "" }: UserStatsCardProps) {
+export function UserStatsCard({ stats, serie, resultats, derniers = [], className = "" }: UserStatsCardProps) {
     const joues = resultats.filter(r => r !== "a-jouer").length
 
     return (
@@ -67,7 +72,7 @@ export function UserStatsCard({ stats, serie, resultats, className = "" }: UserS
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-[repeat(4,auto)] justify-between gap-3">
+                        <div className="grid grid-cols-[repeat(4,auto)] justify-between gap-1.5">
                             <Chiffre valeur={stats.wins} nom="Victoires" pastille={SEGMENT.victoire} />
                             <Chiffre valeur={stats.losses} nom="Défaites" pastille={SEGMENT.defaite} />
                             <Chiffre valeur={`${stats.ratio} %`} nom="Ratio" />
@@ -75,8 +80,40 @@ export function UserStatsCard({ stats, serie, resultats, className = "" }: UserS
                         </div>
                     </>
                 )}
+                {derniers.length > 0 && <FormeDuMoment derniers={derniers} />}
             </CardContent>
         </Card>
+    )
+}
+
+function FormeDuMoment({ derniers }: { derniers: Exclude<Resultat, "a-jouer">[] }) {
+    const n = derniers.length
+    const victoires = derniers.filter(r => r === "victoire").length
+    const enMots = derniers.map(r => (r === "victoire" ? "victoire" : "défaite")).join(", ")
+
+    return (
+        <div className="border-t border-border pt-5">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+                <span className="text-sm font-semibold">{n > 1 ? `Mes ${n} derniers matchs` : "Mon dernier match"}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{`${victoires} victoire${victoires > 1 ? "s" : ""}`}</span>
+            </div>
+            <div role="img" aria-label={`Du plus ancien au dernier : ${enMots}`} className="grid auto-cols-fr grid-flow-col gap-1">
+                {derniers.map((r, i) => (
+                    <span key={i} className="flex h-14 flex-col">
+                        <span
+                            data-dernier={r}
+                            className={`block h-[26px] rounded-[3px] ${SEGMENT[r]} ${r === "defaite" ? "mt-auto" : ""}`}
+                        />
+                    </span>
+                ))}
+            </div>
+            {n > 1 && (
+                <div className="mt-2 flex justify-between text-xs text-muted-foreground">
+                    <span>Le plus ancien</span>
+                    <span>Le dernier</span>
+                </div>
+            )}
+        </div>
     )
 }
 
