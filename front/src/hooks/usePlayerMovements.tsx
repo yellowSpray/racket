@@ -22,8 +22,8 @@ interface RoundPlayerRow {
 /**
  * Arrivées et départs entre une série et celle qui la précède.
  *
- * L'unité de comparaison est la **série**, pas l'événement. Un joueur s'inscrit
- * à une série, et un club fait tourner plusieurs événements en parallèle :
+ * L'unité de comparaison est la **série**, pas l'événement : c'est la liste de
+ * ceux qui la jouent, et un club fait tourner plusieurs événements en parallèle :
  * comparer deux événements mélangeait des populations sans rapport. La lecture
  * se limite donc aux inscriptions portant un `round_id`.
  *

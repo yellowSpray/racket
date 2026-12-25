@@ -93,15 +93,14 @@ describe("WizardStepRegistrations", () => {
         setRegistered(["p1"])
     })
 
-    it("resout les inscrits sur la serie, avec la serie precedente du meme evenement", async () => {
-        // C'est ce cloisonnement qui empeche deux evenements d'un meme club
-        // de se melanger au moment des inscriptions.
+    it("dit au hook que la serie est la derniere de l'evenement", async () => {
+        // Ajouter ou retirer quelqu'un y vaut pour l'evenement, donc pour la suite.
         renderStep()
         await waitFor(() => screen.getByText("Alice Martin"))
-        expect(mockUseRoundRegistrations).toHaveBeenCalledWith("event-1", "round-1", "round-0")
+        expect(mockUseRoundRegistrations).toHaveBeenCalledWith("event-1", "round-1", true)
     })
 
-    it("n'annonce aucune serie precedente sur la premiere serie", async () => {
+    it("dit au hook qu'une autre serie a suivi", async () => {
         const firstRound = mockEvent.event_rounds![0]
         render(
             <WizardStepRegistrations
@@ -111,7 +110,7 @@ describe("WizardStepRegistrations", () => {
             />
         )
         await waitFor(() => screen.getByText("Alice Martin"))
-        expect(mockUseRoundRegistrations).toHaveBeenCalledWith("event-1", "round-0", null)
+        expect(mockUseRoundRegistrations).toHaveBeenCalledWith("event-1", "round-0", false)
     })
 
     it("affiche les joueurs disponibles et inscrits au chargement", async () => {

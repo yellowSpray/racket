@@ -5,9 +5,7 @@ function sources(overrides: Partial<RegistrationSources> = {}): RegistrationSour
     return {
         roundRegistrations: [],
         ownGroupMembers: [],
-        previousGroupMembers: [],
         eventRegistrations: [],
-        hasPreviousRound: false,
         ...overrides,
     }
 }
@@ -18,9 +16,7 @@ describe("resolveRegisteredIds", () => {
         const result = resolveRegisteredIds(sources({
             roundRegistrations: ["a", "b"],
             ownGroupMembers: ["c"],
-            previousGroupMembers: ["d"],
             eventRegistrations: ["e"],
-            hasPreviousRound: true,
         }))
         expect([...result.ids]).toEqual(["a", "b"])
         expect(result.source).toBe("round")
@@ -31,44 +27,22 @@ describe("resolveRegisteredIds", () => {
         // tableaux disent exactement qui joue.
         const result = resolveRegisteredIds(sources({
             ownGroupMembers: ["c", "d"],
-            previousGroupMembers: ["x"],
             eventRegistrations: ["y"],
-            hasPreviousRound: true,
         }))
         expect([...result.ids]).toEqual(["c", "d"])
         expect(result.source).toBe("groups")
     })
 
-    it("retombe sur la serie precedente", () => {
-        const result = resolveRegisteredIds(sources({
-            previousGroupMembers: ["x", "y"],
-            eventRegistrations: ["z"],
-            hasPreviousRound: true,
-        }))
-        expect([...result.ids]).toEqual(["x", "y"])
-        expect(result.source).toBe("previous")
-    })
-
-    it("n'utilise les inscriptions d'evenement que sur la premiere serie", () => {
-        // C'est la regle qui corrige le melange : des la serie 2, les lignes au
-        // niveau evenement ne sont plus consultees.
-        const result = resolveRegisteredIds(sources({
-            eventRegistrations: ["z"],
-            hasPreviousRound: false,
-        }))
-        expect([...result.ids]).toEqual(["z"])
+    /*
+     * On s'inscrit a l'evenement, regle de Tim du 25 decembre. Une nouvelle
+     * serie reprenait les joueurs des tableaux de la precedente : un inscrit
+     * n'arrivait jamais, et un joueur parti revenait.
+     */
+    it("remplit une serie neuve avec les inscrits de l'evenement", () => {
+        const result = resolveRegisteredIds(sources({ eventRegistrations: ["y", "z"] }))
+        expect([...result.ids]).toEqual(["y", "z"])
         expect(result.source).toBe("event")
-    })
-
-    it("rend un ensemble vide sur une serie suivante sans rien avant", () => {
-        // Serie precedente vide : on ne va surtout pas chercher les inscriptions
-        // d'evenement, qui sont justement la source du melange.
-        const result = resolveRegisteredIds(sources({
-            eventRegistrations: ["z"],
-            hasPreviousRound: true,
-        }))
-        expect([...result.ids]).toEqual([])
-        expect(result.source).toBe("previous")
+        expect(result.needsMaterialization).toBe(true)
     })
 
     it("dedoublonne", () => {
@@ -84,11 +58,10 @@ describe("resolveRegisteredIds", () => {
         // rien et il reviendrait au rechargement.
         expect(resolveRegisteredIds(sources({ roundRegistrations: ["a"] })).needsMaterialization).toBe(false)
         expect(resolveRegisteredIds(sources({ ownGroupMembers: ["a"] })).needsMaterialization).toBe(true)
-        expect(resolveRegisteredIds(sources({ previousGroupMembers: ["a"], hasPreviousRound: true })).needsMaterialization).toBe(true)
     })
 
     it("ne demande pas de materialisation pour un ensemble vide", () => {
         // Rien a ecrire, et surtout pas de quoi masquer une future inscription.
-        expect(resolveRegisteredIds(sources({ hasPreviousRound: true })).needsMaterialization).toBe(false)
+        expect(resolveRegisteredIds(sources()).needsMaterialization).toBe(false)
     })
 })

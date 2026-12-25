@@ -1,9 +1,10 @@
 import type { Event, EventRound } from "@/types/event"
 import type { Group } from "@/types/draw"
 import type { Match } from "@/types/match"
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react"
 import { supabase } from "@/lib/supabaseClient"
 import { useRoundRegistrations } from "@/hooks/useRoundRegistrations"
+import { estLaDerniereSerie } from "@/lib/seriesDeLEvenement"
 import { sortGroupsByName, intervalToMinutes, formatTimeForInput } from "@/lib/utils"
 import { transformGroups } from "@/types/draw"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -55,13 +56,6 @@ export function RoundSectionsEditor({ event, round, onSaved, leading }: RoundSec
     const [groups, setGroups] = useState<Group[]>([])
     const [matches, setMatches] = useState<Match[]>([])
 
-    /** Série qui précède celle-ci dans le même événement, source du pré-remplissage. */
-    const previousRoundId = useMemo(() => {
-        const previous = (event.event_rounds ?? [])
-            .filter(r => r.round_number < round.round_number)
-            .sort((a, b) => b.round_number - a.round_number)[0]
-        return previous?.id ?? null
-    }, [event.event_rounds, round.round_number])
 
     /*
      * La section Inscriptions tient sa propre instance du hook. On garde donc
@@ -69,7 +63,7 @@ export function RoundSectionsEditor({ event, round, onSaved, leading }: RoundSec
      * quand l'admin ajoute ou retire quelqu'un, pour que l'onglet Tableaux voie
      * le changement sans recharger la page.
      */
-    const { registeredIds: loadedRegistrations } = useRoundRegistrations(event.id, round.id, previousRoundId)
+    const { registeredIds: loadedRegistrations } = useRoundRegistrations(event.id, round.id, estLaDerniereSerie(event.event_rounds, round))
     const [registeredPlayerIds, setRegisteredPlayerIds] = useState<Set<string>>(new Set())
 
     useEffect(() => { setRegisteredPlayerIds(loadedRegistrations) }, [loadedRegistrations])

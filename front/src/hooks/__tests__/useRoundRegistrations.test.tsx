@@ -42,19 +42,16 @@ import { useRoundRegistrations } from '../useRoundRegistrations'
 
 const EVENT = 'e2'
 const ROUND = 'r2'
-const PREVIOUS = 'r1'
 
 function setRoutes(config: {
     roundRegs?: { profile_id: string }[]
     eventRegs?: { profile_id: string }[]
     ownGroups?: { group_players: { profile_id: string }[] }[]
-    prevGroups?: { group_players: { profile_id: string }[] }[]
 }) {
     for (const k of Object.keys(routes)) delete routes[k]
     routes[`event_players:eq(event_id=${EVENT}):eq(round_id=${ROUND})`] = config.roundRegs ?? []
     routes[`event_players:eq(event_id=${EVENT}):is(round_id)`] = config.eventRegs ?? []
     routes[`groups:eq(round_id=${ROUND})`] = config.ownGroups ?? []
-    routes[`groups:eq(round_id=${PREVIOUS})`] = config.prevGroups ?? []
 }
 
 describe('useRoundRegistrations', () => {
@@ -64,7 +61,7 @@ describe('useRoundRegistrations', () => {
     })
 
     it('ne charge rien sans serie', async () => {
-        renderHook(() => useRoundRegistrations(EVENT, null, null))
+        renderHook(() => useRoundRegistrations(EVENT, null, true))
         await Promise.resolve()
         expect(mockSupabase.from).not.toHaveBeenCalled()
     })
@@ -74,36 +71,25 @@ describe('useRoundRegistrations', () => {
             roundRegs: [{ profile_id: 'a' }, { profile_id: 'b' }],
             eventRegs: [{ profile_id: 'pollution' }],
         })
-        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, PREVIOUS))
+        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, true))
 
         await waitFor(() => expect(result.current.loading).toBe(false))
         expect([...result.current.registeredIds].sort()).toEqual(['a', 'b'])
     })
 
-    it('ignore les inscriptions d\'evenement des qu\'une serie precedente existe', async () => {
-        // Le coeur du bug : ces lignes contenaient des joueurs d'un autre evenement.
-        setRoutes({
-            eventRegs: [{ profile_id: 'venu-ailleurs' }],
-            prevGroups: [{ group_players: [{ profile_id: 'x' }, { profile_id: 'y' }] }],
-        })
-        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, PREVIOUS))
+    // L'evenement continue : la serie 5 part de ses inscrits, pas des joueurs de la 4.
+    it('remplit une serie neuve avec les inscrits de l evenement', async () => {
+        setRoutes({ eventRegs: [{ profile_id: 'x' }, { profile_id: 'nouveau' }] })
+        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, true))
 
         await waitFor(() => expect(result.current.loading).toBe(false))
-        expect([...result.current.registeredIds].sort()).toEqual(['x', 'y'])
-    })
-
-    it('accepte les inscriptions d\'evenement sur la premiere serie', async () => {
-        setRoutes({ eventRegs: [{ profile_id: 'invite' }] })
-        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, null))
-
-        await waitFor(() => expect(result.current.loading).toBe(false))
-        expect([...result.current.registeredIds]).toEqual(['invite'])
+        expect([...result.current.registeredIds].sort()).toEqual(['nouveau', 'x'])
     })
 
     it('ecrit l\'ensemble herite comme inscriptions de la serie', async () => {
         // Sans cette ecriture, retirer un joueur herite ne supprimerait rien.
-        setRoutes({ prevGroups: [{ group_players: [{ profile_id: 'x' }] }] })
-        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, PREVIOUS))
+        setRoutes({ eventRegs: [{ profile_id: 'x' }] })
+        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, true))
 
         await waitFor(() => expect(result.current.loading).toBe(false))
 
@@ -113,34 +99,62 @@ describe('useRoundRegistrations', () => {
             .toEqual([{ event_id: EVENT, profile_id: 'x', round_id: ROUND }])
     })
 
-    it('rattache les ajouts a la serie', async () => {
-        setRoutes({ roundRegs: [{ profile_id: 'a' }] })
-        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, PREVIOUS))
-        await waitFor(() => expect(result.current.loading).toBe(false))
-
-        mockSupabase._builders.length = 0
-        await act(async () => { await result.current.addPlayers(['n1', 'n2']) })
-
-        const upsert = mockSupabase._builders.find(b => (b.upsert as ReturnType<typeof vi.fn>).mock.calls.length > 0)
-        expect((upsert!.upsert as ReturnType<typeof vi.fn>).mock.calls[0][0]).toEqual([
-            { event_id: EVENT, profile_id: 'n1', round_id: ROUND },
-            { event_id: EVENT, profile_id: 'n2', round_id: ROUND },
-        ])
-        expect([...result.current.registeredIds].sort()).toEqual(['a', 'n1', 'n2'])
+    /** Les ecritures d'un geste, dans l'ordre : [geste, table et filtres, lignes]. */
+    const ecritures = () => mockSupabase._builders.flatMap(b => {
+        const upsert = (b.upsert as ReturnType<typeof vi.fn>).mock.calls
+        const efface = (b.delete as ReturnType<typeof vi.fn>).mock.calls
+        return [...upsert.map(c => ['ajoute', c[0]]), ...efface.map(() => ['retire', b._key])]
     })
 
-    it('ne retire que sur la serie courante', async () => {
+    async function monter(derniere: boolean) {
         setRoutes({ roundRegs: [{ profile_id: 'a' }, { profile_id: 'b' }] })
-        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, PREVIOUS))
+        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, derniere))
         await waitFor(() => expect(result.current.loading).toBe(false))
-
         mockSupabase._builders.length = 0
-        await act(async () => { await result.current.removePlayers(['a']) })
+        return result
+    }
 
-        const del = mockSupabase._builders.find(b => (b.delete as ReturnType<typeof vi.fn>).mock.calls.length > 0)
-        // Le filtre porte sur l'evenement ET la serie : une inscription a une
-        // autre serie du meme evenement ne doit pas sauter.
-        expect((del!.eq as ReturnType<typeof vi.fn>).mock.calls.map(c => c[0])).toEqual(['event_id', 'round_id'])
+    it('inscrit a la serie et a l evenement, pour etre repris ensuite', async () => {
+        const result = await monter(true)
+        await act(async () => { await result.current.addPlayers(['n1', 'n2']) })
+        expect(ecritures()).toEqual([['ajoute', [
+            { event_id: EVENT, profile_id: 'n1', round_id: ROUND },
+            { event_id: EVENT, profile_id: 'n2', round_id: ROUND },
+            { event_id: EVENT, profile_id: 'n1', round_id: null },
+            { event_id: EVENT, profile_id: 'n2', round_id: null },
+        ]]])
+        expect([...result.current.registeredIds].sort()).toEqual(['a', 'b', 'n1', 'n2'])
+    })
+
+    it('retire de la serie et de l evenement, sans toucher aux autres series', async () => {
+        const result = await monter(true)
+        await act(async () => { await result.current.removePlayers(['a']) })
+        expect(ecritures()).toEqual([
+            ['retire', `event_players:eq(event_id=${EVENT}):eq(round_id=${ROUND})`],
+            ['retire', `event_players:eq(event_id=${EVENT}):is(round_id)`],
+        ])
         expect([...result.current.registeredIds]).toEqual(['b'])
+    })
+
+    // Corriger une vieille serie ne dit rien de qui jouera la prochaine.
+    it('ne change pas l inscription a l evenement depuis une serie passee', async () => {
+        const result = await monter(false)
+        await act(async () => { await result.current.addPlayers(['n1']) })
+        await act(async () => { await result.current.removePlayers(['a']) })
+        expect(ecritures()).toEqual([
+            ['ajoute', [{ event_id: EVENT, profile_id: 'n1', round_id: ROUND }]],
+            ['retire', `event_players:eq(event_id=${EVENT}):eq(round_id=${ROUND})`],
+        ])
+    })
+
+    /*
+     * Ouvrir une serie n'inscrit personne : un joueur parti pendant la serie en
+     * cours serait reinscrit au premier coup d'oeil de l'organisateur.
+     */
+    it('n inscrit personne a l evenement en recopiant les tableaux', async () => {
+        setRoutes({ ownGroups: [{ group_players: [{ profile_id: 'parti' }] }] })
+        const { result } = renderHook(() => useRoundRegistrations(EVENT, ROUND, true))
+        await waitFor(() => expect(result.current.loading).toBe(false))
+        expect(ecritures()).toEqual([['ajoute', [{ event_id: EVENT, profile_id: 'parti', round_id: ROUND }]]])
     })
 })

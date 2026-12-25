@@ -7,10 +7,12 @@ const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: toastError } }))
 
 // Le chargement des evenements du joueur n'interesse pas ces tests.
+const filtreSerie = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/supabaseClient', () => {
     const qb: Record<string, unknown> = {}
     qb.select = () => qb
-    qb.eq = () => Promise.resolve({ data: [], error: null })
+    qb.eq = () => qb
+    qb.is = (...a: unknown[]) => { filtreSerie(...a); return Promise.resolve({ data: [], error: null }) }
     return { supabase: { from: () => qb } }
 })
 
@@ -99,6 +101,14 @@ describe('EditPlayers, absences', () => {
      * Gabarit commun des dialogues, lib/dialogue : la piste de la grille se
      * retrecit sous son contenu et le dialogue ne depasse pas l'ecran.
      */
+    // Une ligne par serie jouee : l'evenement s'affichait autant de fois.
+    it('ne lit que les inscriptions a l evenement, pas celles de chaque serie', () => {
+        render(
+            <EditPlayers mode="edit" playerData={joueur} onSave={vi.fn()} open={true} onOpenChange={vi.fn()} />
+        )
+        expect(filtreSerie).toHaveBeenCalledWith('round_id', null)
+    })
+
     it('borne le dialogue a la largeur et a la hauteur de l ecran', () => {
         render(<EditPlayers mode="edit" playerData={joueur} onSave={vi.fn()} open={true} onOpenChange={vi.fn()} />)
         expect(screen.getByRole('dialog')).toHaveClass('grid-cols-[minmax(0,1fr)]', 'max-h-[calc(100dvh-2rem)]', 'overflow-y-auto')

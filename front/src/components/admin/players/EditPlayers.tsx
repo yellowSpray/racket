@@ -117,6 +117,9 @@ export function EditPlayers ({ mode = "edit", playerData, onSave, onPaymentChang
                     .from("event_players")
                     .select("event_id, events(event_name)")
                     .eq("profile_id", playerData.id)
+                    // La ligne sans serie est l'inscription a l'evenement. Les
+                    // autres en repetaient le nom autant de fois que de series.
+                    .is("round_id", null)
                     .then(({ data }) => {
                         if (data) {
                             setRegisteredEvents(data.map(d => ({

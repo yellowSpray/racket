@@ -3,6 +3,7 @@ import type { Event, EventRound } from "@/types/event"
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { supabase } from "@/lib/supabaseClient"
 import { useRoundRegistrations } from "@/hooks/useRoundRegistrations"
+import { estLaDerniereSerie } from "@/lib/seriesDeLEvenement"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -45,25 +46,13 @@ export function WizardStepRegistrations({ event, round, onRegistrationsChanged, 
     const [search, setSearch] = useState("")
     const [searchRegistered, setSearchRegistered] = useState("")
 
-    /*
-     * La série précédente se cherche dans le même événement, par numéro. C'est
-     * elle qui fournit le pré-remplissage : les inscriptions au niveau de
-     * l'événement ne sont plus consultées dès la deuxième série, sans quoi deux
-     * événements du même club finissaient mélangés.
-     */
-    const previousRoundId = useMemo(() => {
-        const previous = (event.event_rounds ?? [])
-            .filter(r => r.round_number < round.round_number)
-            .sort((a, b) => b.round_number - a.round_number)[0]
-        return previous?.id ?? null
-    }, [event.event_rounds, round.round_number])
 
     const {
         registeredIds,
         loading: loadingRegistrations,
         addPlayers,
         removePlayers,
-    } = useRoundRegistrations(event.id, round.id, previousRoundId)
+    } = useRoundRegistrations(event.id, round.id, estLaDerniereSerie(event.event_rounds, round))
 
     const loading = loadingPlayers || loadingRegistrations
 

@@ -1,17 +1,13 @@
 /** D'où vient l'ensemble des inscrits affiché pour une série. */
-export type RegistrationSource = "round" | "groups" | "previous" | "event"
+export type RegistrationSource = "round" | "groups" | "event"
 
 export interface RegistrationSources {
     /** Lignes `event_players` rattachées à cette série (round_id = série). */
     roundRegistrations: string[]
     /** Joueurs déjà placés dans les tableaux de cette série. */
     ownGroupMembers: string[]
-    /** Joueurs des tableaux de la série précédente du même événement. */
-    previousGroupMembers: string[]
-    /** Lignes `event_players` au niveau événement (round_id null). */
+    /** Les inscrits à l'événement, lignes `event_players` sans série. */
     eventRegistrations: string[]
-    /** Faux uniquement pour la première série d'un événement. */
-    hasPreviousRound: boolean
 }
 
 export interface ResolvedRegistrations {
@@ -26,17 +22,19 @@ export interface ResolvedRegistrations {
 }
 
 /**
- * Qui est inscrit à une série, par ordre de préférence des sources.
+ * Qui joue une série, par ordre de préférence des sources.
  *
- * 1. Les inscriptions rattachées à la série. C'est la seule liste que l'admin a
- *    composée explicitement pour elle.
+ * 1. Les inscriptions rattachées à la série : la liste composée pour elle.
  * 2. Les tableaux de la série, s'ils existent déjà. Cas des séries composées
  *    avant que les inscriptions ne soient rattachées à une série.
- * 3. Les tableaux de la série précédente du même événement. C'est le
- *    pré-remplissage attendu : la série repart de ceux qui viennent de jouer.
- * 4. Les inscriptions au niveau de l'événement, et **seulement** pour la
- *    première série. C'est cette source qui mélangeait les événements : dès la
- *    deuxième série, elle n'est plus consultée.
+ * 3. LES INSCRITS DE L'ÉVÉNEMENT, pour une série neuve. Un joueur s'inscrit à
+ *    l'événement, qui continue de série en série, et il en part une fois :
+ *    règle de Tim du 25 décembre.
+ *
+ * La troisième source était les tableaux de la série précédente. Un nouvel
+ * inscrit n'arrivait donc jamais, et un joueur parti revenait. Les inscriptions
+ * à l'événement avaient été écartées parce qu'elles mélangeaient deux
+ * événements ; la migration 43 les a remises d'aplomb.
  */
 export function resolveRegisteredIds(sources: RegistrationSources): ResolvedRegistrations {
     const pick = (): { ids: string[]; source: RegistrationSource } => {
@@ -45,9 +43,6 @@ export function resolveRegisteredIds(sources: RegistrationSources): ResolvedRegi
         }
         if (sources.ownGroupMembers.length > 0) {
             return { ids: sources.ownGroupMembers, source: "groups" }
-        }
-        if (sources.hasPreviousRound) {
-            return { ids: sources.previousGroupMembers, source: "previous" }
         }
         return { ids: sources.eventRegistrations, source: "event" }
     }
