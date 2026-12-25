@@ -27,12 +27,10 @@ export interface VisitorRequest {
 export interface DiscoverableEvent {
   id: string
   event_name: string
-  description?: string
+  /** La serie en cours, sinon la prochaine : ses dates sont celles affichees. */
+  round_number?: number
   start_date: string
   end_date: string
-  open_to_visitors: boolean
-  invite_token: string
-  club_id: string
   clubs: { club_name: string; visitor_fee: number; country?: string | null; region?: string | null }
   player_count?: number
   my_request_status?: VisitorRequestStatus | null

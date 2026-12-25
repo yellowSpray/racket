@@ -4,79 +4,61 @@ import { handleHookError } from "@/lib/handleHookError"
 import { logger } from "@/lib/logger"
 import type { DiscoverableEvent } from "@/types/visitor"
 
-// type brut retourné par Supabase avant transformation
-interface RawDiscoverableEvent {
+/** Une ligne de `get_discoverable_events`, migration 42. */
+interface LigneDEvenement {
     id: string
     event_name: string
-    description?: string
+    club_name: string
+    visitor_fee: number | string
+    country: string | null
+    region: string | null
+    round_number: number
     start_date: string
     end_date: string
-    open_to_visitors: boolean
-    invite_token: string
-    club_id: string
-    clubs: { club_name: string; visitor_fee: number; country?: string | null; region?: string | null }
-    event_players: { count: number }[]
+    player_count: number
+    my_request_status: DiscoverableEvent["my_request_status"]
 }
 
+/**
+ * Les evenements ouverts des autres clubs.
+ *
+ * PAR UNE FONCTION DE LA BASE, PAS PAR LES TABLES. Un joueur ne lit ni les
+ * series ni les inscriptions d'un autre club, et il ne doit pas les lire : la
+ * fonction rend des dates et un nombre, jamais qui joue. La lecture directe
+ * triait en plus sur `events.start_date`, supprimee par la migration 14, et la
+ * liste etait toujours vide.
+ */
 export function useDiscoverEvents() {
     const [events, setEvents] = useState<DiscoverableEvent[]>([])
-    const [loading, setLoading] = useState(false)
+    // Vrai d'emblee, sinon la page annonce une liste vide avant la reponse.
+    const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
-    /**
-     * Récupère les événements découvrables (hors club de l'utilisateur).
-     * Charge en parallèle les événements avec infos club et le statut
-     * des demandes visiteur de l'utilisateur, puis fusionne les deux.
-     */
-    const fetchDiscoverableEvents = useCallback(async (userClubId: string) => {
+    const fetchDiscoverableEvents = useCallback(async () => {
         setLoading(true)
         setError(null)
+        const end = logger.start("useDiscoverEvents.fetch")
 
         try {
-            const end = logger.start("useDiscoverEvents.fetch")
+            const { data, error: rpcError } = await supabase.rpc("get_discoverable_events")
 
-            // charger les événements des autres clubs + les demandes visiteur en parallèle
-            const [eventsResult, requestsResult] = await Promise.all([
-                supabase
-                    .from("events")
-                    .select("*, clubs(club_name, visitor_fee, country, region), event_players(count)")
-                    .neq("club_id", userClubId)
-                    .order("start_date", { ascending: false }),
-                supabase
-                    .from("visitor_requests")
-                    .select("event_id, status"),
-            ])
-
-            if (eventsResult.error) {
-                end({ error: eventsResult.error.message })
-                setError(eventsResult.error.message)
+            if (rpcError) {
+                end({ error: rpcError.message })
+                setError(rpcError.message)
                 setEvents([])
-                setLoading(false)
                 return
             }
 
-            const rawEvents = (eventsResult.data as RawDiscoverableEvent[] | null) ?? []
-            const requests = (requestsResult.data as { event_id: string; status: string }[] | null) ?? []
-
-            // construire une map event_id → statut de demande pour accès O(1)
-            const requestMap = new Map(requests.map((r) => [r.event_id, r.status]))
-
-            // fusionner événements + statut de demande visiteur
-            const merged: DiscoverableEvent[] = rawEvents.map((evt) => ({
-                id: evt.id,
-                event_name: evt.event_name,
-                description: evt.description,
-                start_date: evt.start_date,
-                end_date: evt.end_date,
-                open_to_visitors: evt.open_to_visitors,
-                invite_token: evt.invite_token,
-                club_id: evt.club_id,
-                clubs: evt.clubs,
-                player_count: evt.event_players?.[0]?.count ?? 0,
-                my_request_status: (requestMap.get(evt.id) as DiscoverableEvent["my_request_status"]) ?? null,
-            }))
-
-            setEvents(merged)
+            setEvents(((data as LigneDEvenement[] | null) ?? []).map(l => ({
+                id: l.id,
+                event_name: l.event_name,
+                round_number: l.round_number,
+                start_date: l.start_date,
+                end_date: l.end_date,
+                clubs: { club_name: l.club_name, visitor_fee: Number(l.visitor_fee), country: l.country, region: l.region },
+                player_count: l.player_count,
+                my_request_status: l.my_request_status,
+            })))
             end()
         } catch (err) {
             handleHookError(err, setError, "useDiscoverEvents")

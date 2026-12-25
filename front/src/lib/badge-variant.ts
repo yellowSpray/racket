@@ -46,6 +46,10 @@ export const badgeVariants = cva(
           "border-warning-border bg-card text-warning-soft-foreground",
         warningSoft:
           "border-transparent bg-warning-soft text-warning-soft-foreground",
+        // Vert pâle, pour un fait acquis sur une personne : inscrit, demande
+        // acceptée. `approved` écrit blanc sur vert à 2.2 pour 1.
+        successSoft:
+          "border-transparent bg-success-soft text-success-soft-foreground",
         linked:
           "text-success border-2 border-success",
         pending:

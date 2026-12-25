@@ -28,7 +28,7 @@ export function EtatVide({ icone: Icone, children }: { icone: Pictogramme; child
             className="flex h-full w-full flex-1 flex-col items-center justify-center gap-3 text-center"
         >
             <Icone size={28} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">{children}</p>
+            <p className="text-sm text-balance text-muted-foreground">{children}</p>
         </div>
     )
 }

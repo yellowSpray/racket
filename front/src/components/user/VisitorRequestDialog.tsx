@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { DIALOGUE } from "@/lib/dialogue"
+import { plageDeDates } from "@/lib/plageDeDates"
 import { Calendar03Icon } from "hugeicons-react"
 import type { DiscoverableEvent } from "@/types/visitor"
 
@@ -20,14 +22,6 @@ interface VisitorRequestDialogProps {
   event: DiscoverableEvent | null
   onSubmit: (eventId: string, message?: string) => Promise<{ success: boolean; error?: string }>
   loading?: boolean
-}
-
-function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  })
 }
 
 export function VisitorRequestDialog({
@@ -66,34 +60,37 @@ export function VisitorRequestDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent className={`sm:max-w-lg ${DIALOGUE}`}>
+        <DialogHeader className="text-left">
           <DialogTitle>Demander à rejoindre</DialogTitle>
-          <DialogDescription>
-            {event.event_name} : {event.clubs.club_name}
-          </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Calendar03Icon className="h-4 w-4" />
-            <span>
-              {formatDate(event.start_date)} au {formatDate(event.end_date)}
-            </span>
+        <div className="flex flex-col gap-2.5 rounded-lg border bg-card p-4 text-sm">
+          <div>
+            <p className="text-base leading-snug font-bold break-words">{event.event_name}</p>
+            <DialogDescription>
+              {[event.clubs.club_name, event.clubs.region].filter(Boolean).join(", ")}
+            </DialogDescription>
           </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="flex items-center gap-1.5">
+              <Calendar03Icon size={14} aria-hidden className="shrink-0" />
+              <span>{plageDeDates(event.start_date, event.end_date, { longue: true })}</span>
+            </span>
+            {event.clubs.visitor_fee > 0 && <span>{`Frais visiteur : ${event.clubs.visitor_fee} €`}</span>}
+          </div>
+        </div>
 
-          {event.clubs.visitor_fee > 0 && (
-            <p className="text-sm text-muted-foreground">
-              Frais visiteur : {event.clubs.visitor_fee} €
-            </p>
-          )}
-
+        <div className="flex flex-col gap-2">
+          <label htmlFor="message-visiteur" className="text-sm font-semibold">
+            Message pour l'organisateur <span className="font-normal text-muted-foreground">(optionnel)</span>
+          </label>
           <Textarea
+            id="message-visiteur"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Message pour l'organisateur (optionnel)"
+            className="min-h-22"
           />
-
         </div>
 
         <DialogFooter>

@@ -1,183 +1,94 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, waitFor, act } from '@testing-library/react'
-import type { MockQueryBuilder, MockSupabase } from '@/test/mocks/supabase'
 
-const { mockSupabase, eventsBuilder, requestsBuilder } = vi.hoisted(() => {
-    const createQb = (): MockQueryBuilder => {
-        const qb = {} as MockQueryBuilder
-        qb.select = vi.fn(() => qb); qb.insert = vi.fn(() => qb); qb.update = vi.fn(() => qb)
-        qb.delete = vi.fn(() => qb); qb.upsert = vi.fn(() => qb); qb.eq = vi.fn(() => qb)
-        qb.in = vi.fn(() => qb); qb.order = vi.fn(() => qb); qb.single = vi.fn(() => qb)
-        qb.maybeSingle = vi.fn(() => qb); qb.then = vi.fn()
-        qb.limit = vi.fn(() => qb); qb.lt = vi.fn(() => qb); qb.neq = vi.fn(() => qb)
-        qb.not = vi.fn(() => qb); qb.is = vi.fn(() => qb)
-        qb._resolve = (data: unknown) => { const p = Promise.resolve({ data, error: null }); qb.then = p.then.bind(p) as unknown as ReturnType<typeof vi.fn>; return qb }
-        qb._reject = (error: string) => { const p = Promise.resolve({ data: null, error: { message: error } }); qb.then = p.then.bind(p) as unknown as ReturnType<typeof vi.fn>; return qb }
-        return qb
-    }
-    const eventsQb = createQb()
-    const requestsQb = createQb()
-    return {
-        mockSupabase: {
-            from: vi.fn((table: string) => table === 'visitor_requests' ? requestsQb : eventsQb),
-            rpc: vi.fn(),
-            _builder: eventsQb,
-        } as MockSupabase,
-        eventsBuilder: eventsQb,
-        requestsBuilder: requestsQb,
-    }
-})
-
-vi.mock('@/lib/supabaseClient', () => ({
-    supabase: mockSupabase,
-}))
+const { mockSupabase } = vi.hoisted(() => ({ mockSupabase: { rpc: vi.fn(), from: vi.fn() } }))
+vi.mock('@/lib/supabaseClient', () => ({ supabase: mockSupabase }))
 
 import { useDiscoverEvents } from '../useDiscoverEvents'
 
+const ligne = {
+    id: 'evt-1',
+    event_name: 'Tournoi Open',
+    club_name: 'Club Externe',
+    visitor_fee: 15,
+    country: 'Belgique',
+    region: 'Liège',
+    round_number: 2,
+    start_date: '2027-01-11',
+    end_date: '2027-03-02',
+    player_count: 8,
+    my_request_status: 'pending',
+}
+
+async function charger() {
+    const rendu = renderHook(() => useDiscoverEvents())
+    await act(async () => { await rendu.result.current.fetchDiscoverableEvents() })
+    await waitFor(() => expect(rendu.result.current.loading).toBe(false))
+    return rendu.result.current
+}
+
 describe('useDiscoverEvents', () => {
-    beforeEach(() => {
-        vi.clearAllMocks()
+    beforeEach(() => { vi.clearAllMocks() })
+
+    // Sans quoi la page annoncait « Aucun evenement » le temps du chargement.
+    it('commence en chargement', () => {
+        const { result } = renderHook(() => useDiscoverEvents())
+        expect(result.current.events).toEqual([])
+        expect(result.current.loading).toBe(true)
+        expect(result.current.error).toBeNull()
     })
 
-    const sampleEvents = [
-        {
+    /*
+     * La requete lisait `events` en direct et triait sur `events.start_date`,
+     * supprimee par la migration 14 : elle echouait a chaque appel.
+     */
+    it('passe par get_discoverable_events et ne lit aucune table', async () => {
+        mockSupabase.rpc.mockResolvedValue({ data: [ligne], error: null })
+        await charger()
+        expect(mockSupabase.rpc).toHaveBeenCalledWith('get_discoverable_events')
+        expect(mockSupabase.from).not.toHaveBeenCalled()
+    })
+
+    it('range le club, la serie et la demande du joueur', async () => {
+        mockSupabase.rpc.mockResolvedValue({ data: [ligne], error: null })
+        const { events } = await charger()
+        expect(events).toEqual([{
             id: 'evt-1',
             event_name: 'Tournoi Open',
-            description: 'Un tournoi ouvert',
-            start_date: '2026-04-01',
-            end_date: '2026-04-02',
-            open_to_visitors: true,
-            invite_token: 'token-1',
-            club_id: 'club-other',
-            clubs: { club_name: 'Club Externe', visitor_fee: 15 },
-            event_players: [{ count: 8 }],
-        },
-        {
-            id: 'evt-2',
-            event_name: 'Squash Night',
-            description: null,
-            start_date: '2026-05-10',
-            end_date: '2026-05-10',
-            open_to_visitors: true,
-            invite_token: 'token-2',
-            club_id: 'club-other-2',
-            clubs: { club_name: 'Club Squash', visitor_fee: 20 },
-            event_players: [{ count: 12 }],
-        },
-    ]
-
-    const sampleRequests = [
-        { event_id: 'evt-1', status: 'pending' },
-    ]
-
-    it('should initialize with empty events and no loading', () => {
-        eventsBuilder._resolve([])
-        requestsBuilder._resolve([])
-        const { result } = renderHook(() => useDiscoverEvents())
-        expect(result.current.events).toEqual([])
-        expect(result.current.loading).toBe(false)
-        expect(result.current.error).toBeNull()
+            round_number: 2,
+            start_date: '2027-01-11',
+            end_date: '2027-03-02',
+            clubs: { club_name: 'Club Externe', visitor_fee: 15, country: 'Belgique', region: 'Liège' },
+            player_count: 8,
+            my_request_status: 'pending',
+        }])
     })
 
-    it('should fetch events and merge request statuses', async () => {
-        eventsBuilder._resolve(sampleEvents)
-        requestsBuilder._resolve(sampleRequests)
-        const { result } = renderHook(() => useDiscoverEvents())
-
-        await act(async () => {
-            await result.current.fetchDiscoverableEvents('club-mine')
-        })
-
-        await waitFor(() => {
-            expect(result.current.loading).toBe(false)
-        })
-
-        expect(result.current.events).toHaveLength(2)
-        expect(result.current.events[0].event_name).toBe('Tournoi Open')
-        expect(result.current.events[0].player_count).toBe(8)
-        expect(result.current.events[0].my_request_status).toBe('pending')
-        expect(result.current.events[1].my_request_status).toBeNull()
-        expect(result.current.events[1].player_count).toBe(12)
-        expect(result.current.error).toBeNull()
-
-        expect(mockSupabase.from).toHaveBeenCalledWith('events')
-        expect(mockSupabase.from).toHaveBeenCalledWith('visitor_requests')
+    // PostgREST rend un `numeric` en nombre ou en texte selon sa precision.
+    it('lit un tarif rendu en texte', async () => {
+        mockSupabase.rpc.mockResolvedValue({ data: [{ ...ligne, visitor_fee: '12.50' }], error: null })
+        const { events } = await charger()
+        expect(events[0].clubs.visitor_fee).toBe(12.5)
     })
 
-    it('should set error when events fetch fails', async () => {
-        eventsBuilder._reject('Network error')
-        requestsBuilder._resolve([])
-        const { result } = renderHook(() => useDiscoverEvents())
-
-        await act(async () => {
-            await result.current.fetchDiscoverableEvents('club-mine')
-        })
-
-        await waitFor(() => {
-            expect(result.current.loading).toBe(false)
-        })
-
-        expect(result.current.error).toBe('Network error')
-        expect(result.current.events).toEqual([])
+    it('rend l erreur de la base', async () => {
+        mockSupabase.rpc.mockResolvedValue({ data: null, error: { message: 'Network error' } })
+        const { events, error } = await charger()
+        expect(error).toBe('Network error')
+        expect(events).toEqual([])
     })
 
-    it('should handle null data gracefully', async () => {
-        eventsBuilder._resolve(null)
-        requestsBuilder._resolve(null)
-        const { result } = renderHook(() => useDiscoverEvents())
-
-        await act(async () => {
-            await result.current.fetchDiscoverableEvents('club-mine')
-        })
-
-        await waitFor(() => {
-            expect(result.current.loading).toBe(false)
-        })
-
-        expect(result.current.events).toEqual([])
-        expect(result.current.error).toBeNull()
+    it('rend l erreur d un appel qui leve', async () => {
+        mockSupabase.rpc.mockRejectedValue(new Error('Coupure'))
+        const { events, error } = await charger()
+        expect(error).toBeTruthy()
+        expect(events).toEqual([])
     })
 
-    it('should map event_players count correctly', async () => {
-        const eventsWithNoPlayers = [
-            {
-                ...sampleEvents[0],
-                event_players: [],
-            },
-        ]
-        eventsBuilder._resolve(eventsWithNoPlayers)
-        requestsBuilder._resolve([])
-        const { result } = renderHook(() => useDiscoverEvents())
-
-        await act(async () => {
-            await result.current.fetchDiscoverableEvents('club-mine')
-        })
-
-        await waitFor(() => {
-            expect(result.current.loading).toBe(false)
-        })
-
-        expect(result.current.events[0].player_count).toBe(0)
-    })
-
-    it('should correctly overlay multiple request statuses', async () => {
-        const multipleRequests = [
-            { event_id: 'evt-1', status: 'approved' },
-            { event_id: 'evt-2', status: 'rejected' },
-        ]
-        eventsBuilder._resolve(sampleEvents)
-        requestsBuilder._resolve(multipleRequests)
-        const { result } = renderHook(() => useDiscoverEvents())
-
-        await act(async () => {
-            await result.current.fetchDiscoverableEvents('club-mine')
-        })
-
-        await waitFor(() => {
-            expect(result.current.loading).toBe(false)
-        })
-
-        expect(result.current.events[0].my_request_status).toBe('approved')
-        expect(result.current.events[1].my_request_status).toBe('rejected')
+    it('rend une liste vide quand il n y a rien', async () => {
+        mockSupabase.rpc.mockResolvedValue({ data: null, error: null })
+        const { events, error } = await charger()
+        expect(events).toEqual([])
+        expect(error).toBeNull()
     })
 })

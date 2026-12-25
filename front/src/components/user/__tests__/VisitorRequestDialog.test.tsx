@@ -23,9 +23,6 @@ const makeEvent = (overrides: Partial<DiscoverableEvent> = {}): DiscoverableEven
   event_name: 'Tournoi de Printemps',
   start_date: '2026-04-01',
   end_date: '2026-04-05',
-  open_to_visitors: true,
-  invite_token: 'token-abc',
-  club_id: 'club-1',
   clubs: { club_name: 'Club Squash Paris', visitor_fee: 15 },
   ...overrides,
 })
@@ -74,18 +71,13 @@ describe('VisitorRequestDialog', () => {
 
   it('shows formatted dates', () => {
     render(<VisitorRequestDialog {...defaultProps} />)
-    const formattedStart = new Date('2026-04-01').toLocaleDateString('fr-FR', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-    expect(screen.getByText(new RegExp(formattedStart))).toBeInTheDocument()
+    expect(screen.getByText('1 avril au 5 avril 2026')).toBeInTheDocument()
   })
 
   it('calls onSubmit with event id and message on confirm', async () => {
     render(<VisitorRequestDialog {...defaultProps} />)
 
-    const textarea = screen.getByPlaceholderText("Message pour l'organisateur (optionnel)")
+    const textarea = screen.getByLabelText(/Message pour l'organisateur/)
     fireEvent.change(textarea, { target: { value: 'Bonjour, je souhaite participer' } })
 
     const submitButton = screen.getByText('Envoyer la demande')
@@ -137,6 +129,11 @@ describe('VisitorRequestDialog', () => {
   it('handles null event gracefully', () => {
     render(<VisitorRequestDialog {...defaultProps} event={null} />)
     expect(screen.queryByText('Tournoi de Printemps')).not.toBeInTheDocument()
+  })
+
+  it('ne depasse pas l ecran d un telephone', () => {
+    render(<VisitorRequestDialog {...defaultProps} />)
+    expect(screen.getByRole('dialog')).toHaveClass('max-h-[calc(100dvh-2rem)]', 'overflow-y-auto')
   })
 
   it('donne aux deux boutons la taille des autres fenetres d edition', () => {
