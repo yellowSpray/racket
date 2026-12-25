@@ -254,6 +254,23 @@ describe('useVisitorRequests', () => {
 
             expect(response).toEqual({ success: false, error: 'Event is full' })
         })
+
+        // La fonction SQL range son refus sous `error`. Le hook lisait `message` :
+        // la demande echouait et la fenetre ne disait rien.
+        it('rend le refus que la fonction SQL range sous error', async () => {
+            mockSupabase.rpc.mockResolvedValueOnce({
+                data: { success: false, error: 'Ce club n accepte pas les visiteurs' },
+                error: null,
+            })
+            const { result } = renderHook(() => useVisitorRequests())
+
+            let response: { success: boolean; error?: string } | undefined
+            await act(async () => {
+                response = await result.current.createRequest('evt-1')
+            })
+
+            expect(response).toEqual({ success: false, error: 'Ce club n accepte pas les visiteurs' })
+        })
     })
 
     // --- cancelRequest ---

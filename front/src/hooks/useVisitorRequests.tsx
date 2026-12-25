@@ -109,8 +109,10 @@ export function useVisitorRequests() {
         }
 
         if (data && !data.success) {
-            endLog({ error: data.message })
-            return { success: false, error: data.message }
+            // Les fonctions SQL rangent leur refus sous `error`.
+            const refus = data.error ?? data.message
+            endLog({ error: refus })
+            return { success: false, error: refus }
         }
 
         endLog()
@@ -150,8 +152,10 @@ export function useVisitorRequests() {
         }
 
         if (data && !data.success) {
-            endLog({ error: data.message })
-            return { success: false, error: data.message }
+            // Les fonctions SQL rangent leur refus sous `error`.
+            const refus = data.error ?? data.message
+            endLog({ error: refus })
+            return { success: false, error: refus }
         }
 
         endLog()
