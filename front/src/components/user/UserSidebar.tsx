@@ -1,5 +1,5 @@
 import { useLocation } from "react-router"
-import { Home01Icon, LayoutTable02Icon, Building04Icon } from "hugeicons-react"
+import { Home01Icon, LayoutTable02Icon, Calendar03Icon } from "hugeicons-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { SidebarGroup, SidebarSignOut, type SidebarEntry } from "@/components/shared/SidebarNav"
 import { BottomTabs } from "@/components/shared/BottomTabs"
@@ -12,7 +12,7 @@ import { BottomTabs } from "@/components/shared/BottomTabs"
 const entries: SidebarEntry[] = [
     { label: "Accueil",   to: "/user",          icon: Home01Icon, exact: true },
     { label: "Tableaux",  to: "/user/draws",    icon: LayoutTable02Icon },
-    { label: "Découvrir", to: "/user/discover", icon: Building04Icon },
+    { label: "Événements", to: "/user/discover", icon: Calendar03Icon },
 ]
 
 export function UserSideBar() {

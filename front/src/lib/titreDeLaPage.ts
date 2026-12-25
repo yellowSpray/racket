@@ -36,7 +36,7 @@ const ADMIN: Record<string, string> = {
 const JOUEUR: Record<string, string> = {
     "": "Accueil",
     draws: "Tableaux",
-    discover: "Découvrir",
+    discover: "Événements",
     messages: "Messages",
     settings: "Paramètres",
     profile: "Mon profil",

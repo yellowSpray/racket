@@ -29,7 +29,7 @@ describe('titreDeLaPage', () => {
   it.each([
     ['/user', 'Racket Fest - Accueil'],
     ['/user/draws', 'Racket Fest - Tableaux'],
-    ['/user/discover', 'Racket Fest - Découvrir'],
+    ['/user/discover', 'Racket Fest - Événements'],
     ['/user/messages', 'Racket Fest - Messages'],
     ['/user/settings', 'Racket Fest - Paramètres'],
     ['/user/profile', 'Racket Fest - Mon profil'],

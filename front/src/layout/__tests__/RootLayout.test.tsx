@@ -56,6 +56,6 @@ describe('RootLayout', () => {
         expect(document.title).toBe('Racket Fest - Tableaux')
         chemin.value = '/user/discover'
         rerender(<RootLayout />)
-        expect(document.title).toBe('Racket Fest - Découvrir')
+        expect(document.title).toBe('Racket Fest - Événements')
     })
 })
